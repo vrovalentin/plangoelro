@@ -6,7 +6,7 @@ const html = fs.readFileSync(__dirname + '/index.html', 'utf8')
 const engine = html.slice(html.indexOf('const areas='), html.indexOf('function layout()'))
 const geography = html.slice(html.indexOf('const reports='),html.indexOf('function atlasArt('))
 const career = html.slice(html.indexOf('const ranks='),html.indexOf('function starShape('))
-const checked = vm.runInNewContext(engine + geography + career + '\n;(' + check.toString() + ')()', {assert, console, saved:{}})
+const checked = vm.runInNewContext(engine + geography + career + '\n;(' + check.toString() + ')()', {assert, console, saved:{}, project:false})
 assert.equal(checked,24)
 
 function check() {

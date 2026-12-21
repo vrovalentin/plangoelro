@@ -182,6 +182,56 @@ dialog::backdrop{background:#040e16bc;backdrop-filter:blur(4px)}dialog h2{font-s
 @media(min-width:761px) and (max-width:965px){
  #modal.atlas .keys{display:none}
 }
+.project main{max-width:1380px}
+.project #frame{display:flex;align-items:center;justify-content:center;gap:clamp(14px,4vw,76px);padding:clamp(12px,2vh,24px);isolation:isolate}
+.project #land{z-index:-2}.project #frame:before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#091e3060,#09232e66);z-index:-1}
+.project #frame .mission{display:none}
+.project #map{position:relative;inset:auto;display:block;flex:none;aspect-ratio:1;width:auto;height:100%;max-width:61%;background:#102c31;border:2px solid #88a594;border-radius:12px;box-shadow:0 7px 42px #03131775;touch-action:none;cursor:crosshair;outline-offset:2px}
+.project #map text{pointer-events:none}
+#survey{width:min(32%,320px);background:linear-gradient(145deg,#0b202bf7,#112d35ed);border:1px solid #79918d7a;border-radius:13px;padding:clamp(14px,2vw,25px);box-shadow:0 8px 30px #05152260;max-height:100%;overflow:auto;scrollbar-width:thin}
+#survey h2{font-size:clamp(18px,2vw,28px);line-height:1.14}
+#survey p{font-size:14px;line-height:1.45;color:#c0d3ce;margin:10px 0 14px}
+#survey .kicker{color:#ffc769;font-size:11px}
+#feeders{display:grid;gap:6px;grid-template-columns:1fr 1fr}
+#feeders button{border-color:#6a969a66;min-height:39px;padding:2px 8px;text-align:left;justify-content:flex-start;font-size:14px;gap:8px}
+#feeders button[aria-pressed=true]{border-color:var(--wire);background:#29404a}
+#feeders i{background:var(--wire);color:#0c2530;font:800 15px Arial;display:grid;place-items:center;width:24px;height:24px;border-radius:50%}
+#feeders small{color:#d9e5dd;font-size:13px}
+#coil{border-top:1px solid #adc1af36;margin-top:14px;padding-top:14px;color:#f6cf86;font-size:13px}
+#coil b{font-size:16px;float:right}
+#supply{height:7px;background:#061924;border-radius:4px;margin:9px 0;overflow:hidden}
+#supply div{background:#ffcd73;height:100%}
+#tools{display:flex;gap:6px;margin-top:14px}
+#tools button{padding:0 10px;font-size:13px;flex:auto;min-height:37px}
+.project #help{max-width:56%}.project #help small{max-width:45em}
+#modeButton{color:#fec678}
+#modal.instructions{width:min(490px,95vw);text-align:left;padding:24px}
+#modal.instructions h2{font-size:23px}
+.instructions p{font-size:15px}
+.instructions b{color:#ffdb90}
+#modal.instructions button.primary{width:100%}
+@media(orientation:portrait),(max-aspect-ratio:11/10){
+ .project #frame{flex-direction:column;gap:10px;padding:9px}
+ .project #survey{width:100%;max-width:650px;flex:none;padding:11px;display:grid;grid-template-columns:1fr auto;gap:6px}
+ #survey h2{font-size:16px;align-self:center}
+ #survey .kicker{font-size:10px;margin:0;letter-spacing:.05em}
+ #survey p{display:none}
+ #survey #feeders{display:flex;grid-column:1/-1;gap:4px}
+ #feeders button{flex:1;padding:0 3px;min-height:31px;gap:4px;justify-content:center}
+ #feeders i{width:19px;height:19px;font-size:12px}#feeders small{font-size:11px}
+ #coil{display:none}#tools{grid-column:2;grid-row:1/3;margin:0;align-items:center}
+ #tools button{font-size:11px;min-height:34px;padding:3px 6px}
+ .project #map{max-width:100%;max-height:calc(100% - 109px)}
+ .project #help{max-width:100%}
+}
+@media(max-height:600px) and (orientation:landscape){
+ .project #frame{padding:6px;gap:10px}
+ #survey{padding:9px;width:42%}#survey h2{font-size:16px}#survey p{font-size:12px;margin:5px 0}
+ #feeders button{min-height:29px}#coil{display:none}#tools{margin:5px 0 0}
+ .project #help{max-width:50%}
+}
+@media(max-height:640px) and (orientation:portrait){.project footer{padding:3px 0;gap:4px}.project #help{font-size:12px;min-height:36px}.project header{padding-top:4px;padding-bottom:36px}}
+
 </style>
 <main>
 <header><div class="brand"><svg id="bolt" viewBox="0 0 54 60"><path fill="#e65639" d="M0 0H54V48L27 60 0 48Z"/><path fill="#fff1ce" d="M29 6H44L27 24H39L13 50 22 30H11Z"/></svg><div><h1>План ГОЭЛРО</h1><small>СВЕТ В КАЖДЫЙ ДОМ</small></div></div>
@@ -195,9 +245,11 @@ const icon=d=>'<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>'
 $('menu').innerHTML=icon('M2 6L9 3L15 6L22 3V18L15 21L9 18L2 21ZM9 3V18M15 6V21')+'<span>Карта</span>'
 for(const [id,d] of Object.entries({undo:'M9 5 3 11l6 6 M4 11h10q7 0 7 8',reset:'M4 10a8 8 0 1 1 1.6 7 M4 4v6h6',hint:'M9 17c0-3-4-4-4-9a7 7 0 0 1 14 0c0 5-4 6-4 9z M10 20h4 M11 23h2'}))$(id).insertAdjacentHTML('afterbegin',icon(d))
 ;['M3 10l9-7 9 7v11H3z M10 21v-7h4v7','M4 18l5-6 5 3 6-10M14 5h6v6','M3 12l6 6 12-13'].forEach((p,i)=>document.querySelectorAll('.stat')[i].insertAdjacentHTML('afterbegin',icon(p)))
+const project=location.hash!=='#classic'
+const saveKey=project?'goelro-construction-v1':'goelro-v1'
 let saved={}
-try{saved=JSON.parse(localStorage.getItem('goelro-v1'))||{}}catch{}
-const save=()=>{try{localStorage.setItem('goelro-v1',JSON.stringify(saved))}catch{}}
+try{saved=JSON.parse(localStorage.getItem(saveKey))||{}}catch{}
+const save=()=>{try{localStorage.setItem(saveKey,JSON.stringify(saved))}catch{}}
 let audio,mixer
 function engine(){
  if(!audio){
@@ -514,6 +566,7 @@ function draw(previous){
  $('help').innerHTML=prompt()
 }
 function start(i,resume=false){
+ if(project)return routeStart(i,resume)
  clearTimeout(timeout);modal.close();index=i;type=Math.floor(i/4)%3
  trace=null;let [title,...orders]=areas[i];n=orders[0].length;columns=orders.length
  links=initial(i)
@@ -667,11 +720,12 @@ function cell(id){
  return points.map(p=>p.map(Math.round).join(',')).join(' ')
 }
 const cells=sites.map((_,i)=>cell(i))
+const districtHomes=i=>project?surveys[i].pairs.length:areas[i][1].length
 const served=i=>!!saved.records?.[i]
 const perfect=i=>served(i)&&saved.records[i]<=goals[i]
 function totals(){
  let homes=0,total=0
- areas.forEach((a,i)=>{total+=a[1].length;if(served(i))homes+=a[1].length})
+ areas.forEach((a,i)=>{total+=districtHomes(i);if(served(i))homes+=districtHomes(i)})
  return {homes,total,done:sites.filter((_,i)=>served(i)).length,stars:sites.filter((_,i)=>perfect(i)).length}
 }
 function atlasArt(flash){
@@ -692,8 +746,8 @@ function atlasArt(flash){
    if(active)network+='<path d="'+path+'" class="flow" stroke="#fff9bd" stroke-width="3" stroke-dasharray="8 52"/>'
   }
   let cities=''
-  for(let j=0;j<areas[i][1].length;j++){
-   let angle=(j+.24)*2*Math.PI/areas[i][1].length+i*.72
+  for(let j=0;j<districtHomes(i);j++){
+   let angle=(j+.24)*2*Math.PI/districtHomes(i)+i*.72
    let u=Math.round(32*Math.cos(angle)),v=Math.round(32*Math.sin(angle))
    cities+=at(u,v,1,'<circle r="11" fill="url(#warm)"/><circle r="2.4" fill="#fff9bd"/>')
   }
@@ -738,14 +792,15 @@ function atlas(victory=false,focusSite){
  let pending=areas.findIndex((_,i)=>!served(i))
  let next=areas.findIndex((_,i)=>i>index&&!served(i))
  if(next<0)next=pending
- const title=victory?(done===areas.length?'Вся страна со светом!':past.length===par?'План выполнен!':'Есть свет!'):'План электрификации'
+ const title=victory?(done===areas.length?'Вся страна со светом!':(project?spent:past.length)===par?'План выполнен!':'Есть свет!'):project?'Прокладка ЛЭП':'План электрификации'
  panel.innerHTML=`<div class="atlasTop"><div><div class="kicker"><i>★</i> ${eras[era()]}　 /　${Math.round(homes*100/total)}% сети</div><h2>${title}</h2></div>
- <div class="mapstats"><div><b>${done} / 24</b><small>Районы</small></div><div><b>${homes} / ${total}</b><small>Посёлки со светом</small></div><div><b>★ ${stars}</b><small>За минимум ходов</small></div></div></div>
+ <div class="mapstats"><div><b>${done} / 24</b><small>Районы</small></div><div><b>${homes} / ${total}</b><small>Посёлки со светом</small></div><div><b>★ ${stars}</b><small>${project?'За экономию':'За минимум ходов'}</small></div></div></div>
  <div id="viewport">${atlasArt(victory?index:null)}</div>
  <div class="atlasBottom"><div class="keys"><span>Нет света</span><span>Подключён</span><span>По плану</span></div>
- <div class="switches"><button id="career">★ Личное дело</button><button id="tune" class="${saved.music&&!saved.mute?'playing':''}">♫ Радио</button><button id="zoom"></button><button id="list">Список районов</button></div></div>
+ <div class="switches"><button id="career">★ Личное дело</button><button id="tune" class="${saved.music&&!saved.mute?'playing':''}">♫ Радио</button><button id="modeButton">${project?"Классика":"Прокладка ЛЭП"}</button><button id="zoom"></button><button id="list">Список районов</button></div></div>
  <div class="details"><div id="info" aria-live="polite"></div><div class="buttons" id="actions"></div></div>`
  const viewport=$('viewport')
+ $('modeButton').onclick=switchMode
  if(compact&&victory)viewport.className='fit'
  $('career').onclick=profile
  $('tune').onclick=receiver
@@ -759,8 +814,8 @@ function atlas(victory=false,focusSite){
   chosen=i
   for(let node of panel.querySelectorAll('.pin'))node.setAttribute('aria-pressed',String(+node.dataset.site===i))
   const a=areas[i],record=saved.records?.[i],result=victory&&i===index
-  const desc=i<12?'Свободный обмен':i<16?'Только соседи':i<20?'Связанные опоры':'Соседи и связанные опоры'
-  const status=result&&past.length?'Ходы: '+past.length+'　·　План: '+par+'　·　Рекорд: '+record:desc+'　·　План: '+goals[i]+(record?'　·　Рекорд: '+record:'')
+  const desc=project?routeChapters[Math.floor(i/4)]:i<12?'Свободный обмен':i<16?'Только соседи':i<20?'Связанные опоры':'Соседи и связанные опоры'
+  const status=result&&past.length?(project?'Кабель: '+spent:'Ходы: '+past.length)+'　·　План: '+par+'　·　Рекорд: '+record:desc+'　·　План: '+goals[i]+(record?'　·　Рекорд: '+record:'')
   $('info').innerHTML='<div class="kicker">Район '+String(i+1).padStart(2,'0')+'　 /　'+['ГЭС','ТЭЦ','АЭС'][Math.floor(i/4)%3]+'　 /　'+(record?'Свет есть':'Ждёт подключения')+'</div><h3>'+a[0]+'</h3><p>'+status+'</p>'
   if(record){
    const news=document.createElement('div')
@@ -814,11 +869,11 @@ function progress(){
 }
 function levels(){
  modal.className='campaign'
- panel.innerHTML='<h2>План электрификации</h2>'+progress()+'<div class="chapters"></div><p class="legend">★ — за минимум ходов　 ✓ — есть свет<br>Выбирай любой район. При смене района текущие ходы сбросятся.</p><label class="radio"><input id="voice" type="checkbox"><span id="voicelabel"></span></label>'
- chapters.forEach((name,k)=>{
+ panel.innerHTML='<h2>План электрификации</h2>'+progress()+'<div class="chapters"></div><p class="legend">★ — за минимум '+(project?'кабеля':'ходов')+'　 ✓ — есть свет<br>Выбирай любой район. При смене района текущие ходы сбросятся.</p><label class="radio"><input id="voice" type="checkbox"><span id="voicelabel"></span></label>'
+ ;(project?routeChapters:chapters).forEach((name,k)=>{
   let section=document.createElement('section')
   section.className='chapter'
-  section.innerHTML='<strong>'+name+'</strong><small>'+['ГЭС','ТЭЦ','АЭС'][k%3]+' · '+(k<3?'Свободный обмен':k===3?'Только соседи':k===4?'Двойной обмен':'Оба правила')+'</small><div class="grid"></div>'
+  section.innerHTML='<strong>'+name+'</strong><small>'+['ГЭС','ТЭЦ','АЭС'][k%3]+' · '+(project?surveys[k*4].size+'×'+surveys[k*4].size:k<3?'Свободный обмен':k===3?'Только соседи':k===4?'Двойной обмен':'Оба правила')+'</small><div class="grid"></div>'
   for(let i=k*4;i<k*4+4;i++){
    let b=document.createElement('button'),record=saved.records?.[i]
    b.textContent=(record?(record<=goals[i]?'★ ':'✓ '):'')+(i+1)
@@ -1048,7 +1103,276 @@ function industrial(lit){
  }
  return '<g pointer-events="none">'+plantArt+steel+'</g>'
 }
+const surveys=[{"size":5,"pairs":[[13,22],[21,6],[15,24]],"rock":[18,20,8],"bridges":[],"answer":[[13,12,17,22],[21,16,11,6],[15,10,5,0,1,2,3,4,9,14,19,24]],"count":1,"plan":17,"extra":0,"work":57,"choices":[1,1,4]},{"size":6,"pairs":[[34,4],[16,7],[1,22]],"rock":[19,15],"bridges":[],"answer":[[34,28,29,23,17,11,5,4],[16,10,9,8,7],[1,0,6,12,13,14,20,21,22]],"count":2,"plan":19,"extra":2,"work":255,"choices":[23,4,8]},{"size":6,"pairs":[[26,34],[4,32],[8,5]],"rock":[35],"bridges":[],"answer":[[26,27,33,34],[4,3,2,1,7,13,19,25,31,32],[8,9,10,11,5]],"count":2,"plan":16,"extra":2,"work":1167,"choices":[6,39,8]},{"size":6,"pairs":[[34,13],[3,11],[27,17],[23,15]],"rock":[29],"bridges":[],"answer":[[34,33,32,31,25,19,13],[3,4,5,11],[27,26,20,14,8,9,10,16,17],[23,22,21,15]],"count":1,"plan":20,"extra":4,"work":830,"choices":[59,7,7,6]},{"size":6,"pairs":[[24,8,33],[1,11],[12,28]],"rock":[25,30],"bridges":[],"answer":[[24,18,19,20,26,32,33,34,35,29,23,17,16,10,9,8],[1,2,3,4,5,11],[12,13,14,15,21,27,28]],"count":4,"plan":26,"extra":4,"work":15683,"choices":[48,46,122]},{"size":6,"pairs":[[4,33,22],[6,24],[29,16],[11,14]],"rock":[8],"bridges":[],"answer":[[4,3,2,1,7,13,19,20,21,22,28,34,33],[6,12,18,24],[29,23,17,16],[11,10,9,15,14]],"count":2,"plan":22,"extra":4,"work":470,"choices":[10,17,5,5]},{"size":7,"pairs":[[47,13,5],[18,14],[40,9],[17,30]],"rock":[16,27,28,43],"bridges":[],"answer":[[47,48,41,34,33,26,19,12,5,6,13],[18,11,4,3,2,1,0,7,14],[40,39,38,37,36,29,22,15,8,9],[17,24,31,30]],"count":4,"plan":30,"extra":4,"work":15022,"choices":[38,44,56,13]},{"size":7,"pairs":[[6,39,37],[25,47],[0,3],[17,42]],"rock":[34,40,8,41],"bridges":[],"answer":[[6,13,20,27,26,33,32,31,30,37,38,39],[25,24,23,22,29,36,43,44,45,46,47],[0,1,2,3],[17,16,15,14,21,28,35,42]],"count":4,"plan":31,"extra":4,"work":207159,"choices":[422,10,5,172]},{"size":7,"pairs":[[32,48,44],[34,18,4],[35,23],[15,36]],"rock":[8,11],"bridges":[],"answer":[[32,39,38,37,44,45,46,47,48],[34,27,20,13,6,5,4,3,10,17,18],[35,28,21,14,7,0,1,2,9,16,23],[15,22,29,36]],"count":15,"plan":31,"extra":6,"work":7131,"choices":[52,238,13,19]},{"size":7,"pairs":[[15,10,25],[48,45,33],[0,31],[5,18]],"rock":[13],"bridges":[],"answer":[[15,22,29,36,37,38,39,32,25,24,17,10],[48,41,34,33,40,47,46,45],[0,7,8,9,16,23,30,31],[5,12,19,18]],"count":9,"plan":28,"extra":4,"work":3489,"choices":[18,39,121,5]},{"size":7,"pairs":[[0,35,14],[12,17,9],[32,13],[27,36],[6,25]],"rock":[37,48,31],"bridges":[],"answer":[[0,7,14,21,28,35],[12,11,10,9,16,17],[32,33,26,19,20,13],[27,34,41,40,47,46,45,44,43,36],[6,5,4,3,2,1,8,15,22,23,24,25]],"count":3,"plan":35,"extra":6,"work":26645,"choices":[26,98,6,46,6]},{"size":8,"pairs":[[43,17,36],[1,13,26],[16,28],[22,3],[61,56]],"rock":[20],"bridges":[],"answer":[[43,44,36,35,34,33,25,17],[1,9,10,18,26,27,19,11,12,13],[16,24,32,40,48,49,50,51,52,53,45,37,29,28],[22,14,6,5,4,3],[61,60,59,58,57,56]],"count":6,"plan":39,"extra":6,"work":20361,"choices":[177,32,43,21,164]},{"size":7,"pairs":[[33,16],[23,34],[22,18],[31,7]],"rock":[13],"bridges":[10],"answer":[[33,26,19,12,5,4,3,10,17,16],[23,24,25,32,39,40,41,34],[22,15,8,9,10,11,18],[31,30,29,28,21,14,7]],"count":2,"plan":28,"extra":6,"work":28315,"choices":[52,55,148,142]},{"size":7,"pairs":[[39,26,20],[16,4],[11,35],[17,38]],"rock":[43],"bridges":[29],"answer":[[39,40,33,34,27,20,19,26],[16,9,2,3,4],[11,18,25,32,31,30,29,28,35],[17,24,23,22,29,36,37,38]],"count":4,"plan":26,"extra":4,"work":64982,"choices":[48,17,113,15]},{"size":8,"pairs":[[8,7,1],[47,16],[58,11],[56,52]],"rock":[19,12],"bridges":[26],"answer":[[8,9,1,2,3,4,5,6,7],[47,39,38,37,36,28,27,26,25,24,16],[58,59,60,61,53,45,44,43,35,34,26,18,10,11],[56,57,49,50,51,52]],"count":25,"plan":36,"extra":6,"work":144498,"choices":[65,11118,490,346]},{"size":8,"pairs":[[47,40,56],[7,20],[32,35],[14,55],[36,19]],"rock":[39,43],"bridges":[45],"answer":[[47,46,45,44,52,51,50,49,57,56,48,40],[7,6,5,13,12,20],[32,33,34,35],[14,22,30,38,37,45,53,54,55],[36,28,27,19]],"count":25,"plan":30,"extra":2,"work":2494,"choices":[50,14,8,15,3]},{"size":8,"pairs":[[42,54,37],[39,44,28],[11,8],[21,41],[25,15]],"rock":[52],"bridges":[10],"answer":[[42,50,58,59,60,61,53,45,37,38,46,54],[39,31,30,29,28,36,44],[11,10,9,8],[21,20,19,27,26,34,33,41],[25,17,18,10,2,3,4,5,6,7,15]],"count":25,"plan":37,"extra":6,"work":63794,"choices":[102,74,43,155,335]},{"size":8,"pairs":[[33,0,3],[25,57,48],[46,11],[44,61],[41,38]],"rock":[52,17],"bridges":[19],"answer":[[33,34,26,18,19,20,12,4,3,2,1,0],[25,24,32,40,48,56,57],[46,47,39,31,30,29,28,27,19,11],[44,45,53,61],[41,42,43,35,36,37,38]],"count":2,"plan":35,"extra":4,"work":26480,"choices":[45,11,173,12,97]},{"size":8,"pairs":[[15,3,9],[34,54,57],[38,12],[58,47],[41,35]],"rock":[23],"bridges":[13],"answer":[[15,7,6,5,13,21,20,19,11,10,9,1,2,3],[34,33,32,40,48,56,57,49,50,51,52,53,54],[38,30,22,14,13,12],[58,59,60,61,62,63,55,47],[41,42,43,35]],"count":5,"plan":40,"extra":4,"work":50591,"choices":[486,20,120,96,25]},{"size":9,"pairs":[[42,69,49],[35,31,15],[57,60],[80,59],[56,16]],"rock":[12,9],"bridges":[24],"answer":[[42,41,40,49,58,67,68,69],[35,26,17,8,7,6,15,24,33,32,31],[57,66,75,76,77,78,79,70,61,60],[80,71,62,53,52,51,50,59],[56,47,38,29,20,21,22,23,24,25,16]],"count":11,"plan":43,"extra":6,"work":112589,"choices":[154,195,91,36,2177]},{"size":9,"pairs":[[22,3,19],[26,67,7],[36,64],[9,40],[12,76]],"rock":[61,14,30,69,46,79,11],"bridges":[59],"answer":[[22,21,20,19,10,1,2,3],[26,17,8,7,16,25,34,43,52,51,60,59,58,67],[36,45,54,63,64],[9,18,27,28,37,38,39,40],[12,13,4,5,6,15,24,33,42,41,50,59,68,77,76]],"count":24,"plan":45,"extra":4,"work":33339,"choices":[4,1274,26,22,54]},{"size":9,"pairs":[[41,62,52],[19,14,6],[29,36],[65,71],[43,15]],"rock":[2,21,74,32],"bridges":[16],"answer":[[41,42,51,52,53,62],[19,20,11,12,3,4,5,6,7,16,25,24,23,14],[29,28,27,36],[65,66,67,68,69,70,71],[43,44,35,26,17,16,15]],"count":25,"plan":33,"extra":6,"work":27631,"choices":[122,27,90,797,23]},{"size":9,"pairs":[[44,23,16],[11,65,38],[53,57],[43,67],[69,49],[14,17]],"rock":[30,55],"bridges":[60],"answer":[[44,35,26,25,16,15,24,23],[11,20,29,38,47,56,65],[53,62,71,80,79,78,77,76,75,66,57],[43,52,61,60,59,68,67],[69,60,51,50,49],[14,5,6,7,8,17]],"count":8,"plan":38,"extra":4,"work":62022,"choices":[16,52,33,64,39,16]},{"size":9,"pairs":[[11,52,22],[9,54,27],[8,44],[79,49],[30,42],[37,64]],"rock":[23,5,15,36,59],"bridges":[31],"answer":[[11,20,21,22,31,40,41,50,51,52],[9,18,27,28,29,38,47,56,65,74,73,72,63,54],[8,17,26,35,44],[79,70,69,68,67,58,49],[30,31,32,33,42],[37,46,55,64]],"count":12,"plan":39,"extra":4,"work":23378,"choices":[45,38,22,133,14,29]}]
+// Route construction mode. A cable is an ordered list of adjacent cell indices.
+// The two axes of an overpass are independent and can never be joined.
+const paint=['#ffbd58','#5ae5f3','#ff8793','#b5ed74','#d5a5ff','#ffec9f']
+const names=['А','Б','В','Г','Д','Е']
+const routeChapters=['Разводка линий','Подстанции','Обходные пути','Развязки','Узкие места','Магистрали']
+let sheet,side,feed,paths,stroke,marker,spent,cap,tip,err,focusCell
+const distanceXY=(a,b)=>Math.abs(a%side-b%side)+Math.abs(Math.floor(a/side)-Math.floor(b/side))
+const centerCell=p=>[p%side*100+50,Math.floor(p/side)*100+50]
+const over=p=>sheet.bridges.includes(p)
+const usedBy=p=>sheet.pairs.findIndex(pair=>pair.includes(p))
+const wireAt=p=>paths.findIndex(path=>path.includes(p))
+function complete(i){
+ let p=paths[i],[a,b,via]=sheet.pairs[i]
+ return p.length>1&&p.includes(a)&&p.includes(b)&&(via==null||p.includes(via))
+}
+function totalCable(){return paths.reduce((s,p)=>s+Math.max(0,p.length-1),0)}
+function isDone(){return paths.every((_,i)=>complete(i))&&totalCable()<=cap}
+function backup(){
+ saved.session=won?null:{id:index,paths,past:past.slice(-45),feed};save()
+}
+function routeStart(i,resume){
+ clearTimeout(timeout);modal.close();index=i;sheet=surveys[i];side=sheet.size
+ type=Math.floor(i/4)%3;n=sheet.pairs.length
+ par=sheet.plan;cap=par+(i<4?4:2)
+ paths=sheet.pairs.map(()=>[]);past=[];feed=0;tip=err='';marker=stroke=award=null;won=false
+ const f=saved.session
+ if(resume&&f?.id===i&&f.paths?.length===n&&Array.isArray(f.past)){
+  paths=f.paths;past=f.past;feed=f.feed
+ }
+ saved.index=i;backup()
+ focusCell=sheet.pairs[feed][0]
+ $('surveyName').textContent=areas[i][0]
+ $('surveyTitle').textContent='РАЙОН '+(i+1)+' / 24　·　'+side+'×'+side
+ $('brief').textContent=(sheet.bridges.length?'Мост позволяет пересечение по прямой. ':'Линии не пересекаются. ')+(sheet.pairs.some(p=>p.length===3)?'Проведи линию через ромб с той же буквой.':'Обходи горы и оставляй проход соседним линиям.')
+ $('feeders').innerHTML=sheet.pairs.map((p,j)=>'<button style="--wire:'+paint[j]+'" title="Выбрать линию '+names[j]+'"><i>'+names[j]+'</i><small></small></button>').join('')
+ Array.from($('feeders').children).forEach((b,j)=>b.onclick=()=>{if(!won){feed=j;focusCell=paths[j].at(-1)??sheet.pairs[j][0];tip=err='';marker=null;renderRoutes()}})
+ board.setAttribute('viewBox','0 0 '+side*100+' '+side*100)
+ board.innerHTML=defs+many(side*side,tileArt)+'<g id="overlay" pointer-events="none"></g>'
+ routeLayout();renderRoutes()
+ if(!resume)dispatch('Проектный отдел. Район '+areas[i][0]+'. В вашем распоряжении '+cap+' секций кабеля.')
+}
+function routeLayout(){
+ stroke=null
+ const frame=$('frame')
+ W=frame.clientWidth;H=frame.clientHeight;portrait=matchMedia('(orientation:portrait),(max-aspect-ratio:11/10)').matches
+ S=1;source=[W*.12,H*.4];rows=[];ends=[]
+ const dims=$('survey').getBoundingClientRect()
+ const size=Math.floor(Math.min(W-(portrait?20:dims.width+Math.min(76,innerWidth*.04)+58),H-(portrait?dims.height+30:42)))
+ board.style.width=board.style.height=Math.max(130,size)+'px'
+ const stamp=[index,W,H,devicePixelRatio].join('/')
+ if(routeLayout.stamp!==stamp){terrain();routeLayout.stamp=stamp}
+}
+function insertStep(id,to){
+ const path=paths[id],cur=path.at(-1)
+ if(cur===to)return false
+ const prev=path.indexOf(to)
+ if(prev>=0){
+  path.length=prev+(over(to)?0:1);err='';return true
+ }
+ if(complete(id)){err='Линия уже подключена. Выбери другую или укороти эту.';return false}
+ if(distanceXY(cur,to)!==1)return false
+ const dir=to-cur,add=[]
+ let p=to
+ while(over(p)){
+  for(let other of paths){
+   let k=other.indexOf(p)
+   if(k!==-1&&Math.abs(other[k]-other[k-1])===Math.abs(dir)){err='Этот путь на мосту занят.';return false}
+  }
+  if(path.includes(p)){err='Линия не может пересечь сама себя.';return false}
+  add.push(p)
+  if(distanceXY(p,p+dir)!==1||p+dir<0||p+dir>=side*side){err='На мосту нельзя повернуть.';return false}
+  p+=dir
+ }
+ if(sheet.rock.includes(p)){err='Скалу нужно обойти.';return false}
+ if(usedBy(p)>=0&&usedBy(p)!==id){err='Этот объект относится к другой линии.';return false}
+ if(wireAt(p)>=0){err='Здесь уже проходит линия.';return false}
+ let [a,b,via]=sheet.pairs[id]
+ if((p===a||p===b)&&via!=null&&!path.includes(via)){err='Сначала пройди через ромб '+names[id]+'.';return false}
+ path.push(...add,p);err=''
+ return true
+}
+function remember(old){
+ if(JSON.stringify(old)===JSON.stringify(paths))return
+ past.push(old);if(past.length>100)past.shift()
+}
+function settle(old){
+ remember(old)
+ if(isDone()){
+  won=true
+  let initialWin=!served(index),k=Math.floor(index/4)
+  saved.records??={};saved.records[index]=Math.min(saved.records[index]||Infinity,totalCable())
+  if(initialWin)award={rank:totals().done%4===0?ranks[totals().done/4]:null,poster:completed(k)===4?k:null}
+  ;[440,554,659,880].forEach((f,i)=>tone(f,.14*i))
+  dispatch(reports[index]);timeout=setTimeout(finish,1350)
+ }else if(complete(feed)&&old[feed].length!==paths[feed].length){tone(554);tone(830,.12)}
+ backup();renderRoutes()
+}
+function routeUndo(){
+ if(!past.length||stroke)return
+ clearTimeout(timeout);won=false;award=null;const old=past.pop()
+ feed=Math.max(0,paths.findIndex((p,i)=>p.join()!==old[i].join()))
+ paths=old;tip=err='';marker=null;backup();renderRoutes();tone(247)
+}
+function erase(){
+ if(won||stroke||!paths[feed].length)return
+ const old=paths.map(p=>p.slice());paths[feed]=[];tip=err='';marker=null;settle(old)
+}
+function surveyHint(){
+ if(won||stroke)return
+ const i=complete(feed)?paths.findIndex((_,j)=>!complete(j)):feed
+ err='';marker=null
+ if(i<0){tip='Превышен запас. Укороти одну из линий или измени порядок подключения.';renderRoutes();return}
+ feed=i
+ let r=sheet.answer[i].slice(),p=paths[i]
+ if(p[0]===r.at(-1))r.reverse()
+ let k=0
+ while(k<p.length&&p[k]===r[k])k++
+ while(over(r[k]))k++
+ marker=r[Math.max(k,1)]??r[0]
+ tip='Один из кратчайших проектов ведёт '+names[i]+' через отмеченную клетку. Другие решения возможны.'
+ renderRoutes()
+}
+function tileArt(i){
+ const [x,y]=centerCell(i),rock=sheet.rock.includes(i)
+ let color=['#284a45','#284841','#254540','#294b46'][(i*7+Math.floor(i/side)*2)%4]
+ let art='<rect x="-49" y="-49" width="98" height="98" rx="6" fill="'+color+'" stroke="#64877a" stroke-width="1"/>'
+ if(rock)art+='<rect x="-48" y="-48" width="96" height="96" rx="6" fill="#193339"/><path d="M-45 29L-12-32L1-6L15-27L45 29Z" fill="#647882"/><path d="M-12-32L-2 29H-45ZM15-27L11 29H-10Z" fill="#9fa8a0"/><path d="M-25-9L-12-32L-2-12L-13-16L-17-10ZM7-12L15-27L24-10L15-17Z" fill="#eff4e5"/>'
+ else if(over(i))art+='<rect x="-18" y="-50" width="36" height="100" fill="#163342"/><path d="M-50-21H50V21H-50Z" fill="#7c8883" stroke="#182727" stroke-width="4"/><path d="M-50-15H50M-50 15H50" stroke="#e1d1a0" stroke-width="4" stroke-dasharray="7 3"/>'
+ else if(usedBy(i)<0){
+  art+='<circle r="4" fill="#86a796" opacity=".5"/>'
+  if(i%3!==2)art+=at(i%2?29:-32,i%5?26:-24,.83,'<path d="M-15 9L-5-11L5 9Z M-6 12L6-18L18 12Z" fill="#163936"/><path d="M-15 9L-5-11L-7 9M-6 12L6-18L2 12" fill="#426458"/>')
+ }
+ return at(x,y,1,art)
+}
+function terminal(p,i,role){
+ const c=paint[i],on=complete(i),sel=i===feed
+ const active=sel?'<rect x="-44" y="-44" rx="13" width="88" height="88" fill="'+c+'19" stroke="'+c+'" stroke-width="3" stroke-dasharray="7 5"/>':''
+ let art=active
+ if(role===2)art+='<path d="M0-33L33 0L0 33L-33 0Z" fill="#13262f" stroke="'+c+'" stroke-width="5"/>'
+ else if(role===0)art+='<rect x="-32" y="-32" width="64" height="64" rx="8" fill="'+c+'" stroke="#182833" stroke-width="4"/><path d="M1-41H16L3-26H12L-9-8L-3-22H-13Z" fill="#122631" stroke="'+c+'" stroke-width="2"/>'
+ else art+='<path d="M-31-7L0-35L31-7V32H-31Z" fill="'+(on?c:'#122a32')+'" stroke="'+c+'" stroke-width="5"/><path d="M-39-4L0-39L39-4" fill="none" stroke="'+c+'" stroke-width="7" stroke-linejoin="round"/>'
+ if(on&&role===1)art+='<circle r="44" fill="url(#light)"/>'
+ return at(...centerCell(p),1,art+'<text x="0" y="'+(role===2?11:22)+'" font-family="Arial" font-size="32" font-weight="900" fill="'+(role===0||on&&role===1?'#0b2831':c)+'" text-anchor="middle">'+names[i]+'</text>')
+}
+function wire(p,i){
+ if(!p.length)return ''
+ const pts=p.map(centerCell),poly=pts.join(' '),c=paint[i]
+ return '<g fill="none" stroke-linejoin="round" stroke-linecap="round"><polyline points="'+poly+'" stroke="#102831" stroke-width="23"/><polyline points="'+poly+'" stroke="'+c+'" stroke-width="13"/>'+(complete(i)?'<polyline class="flow" points="'+poly+'" stroke="white" stroke-width="4" stroke-dasharray="10 50"/>':'')+'</g>'+(!complete(i)?at(...pts.at(-1),1,'<circle r="14" fill="'+c+'" stroke="#102831" stroke-width="5"/>'):'')
+}
+function renderRoutes(){
+ spent=totalCable()
+ let art=paths.map(wire).join('')
+ for(let b of sheet.bridges){
+  let j=paths.findIndex(p=>p.includes(b)&&Math.abs(b-p[p.indexOf(b)-1])===1)
+  if(j>=0)art+=at(...centerCell(b),1,'<path d="M-27 0H27" stroke="#0d2630" stroke-width="25"/><path d="M-27 0H27" stroke="'+paint[j]+'" stroke-width="13"/>')
+ }
+ sheet.pairs.forEach((pair,i)=>{pair.forEach((p,j)=>{art+=terminal(p,i,j)})
+ let el=$('feeders').children[i];el.setAttribute('aria-pressed',String(feed===i));el.querySelector('small').textContent=complete(i)?'✓ '+(paths[i].length-1):Math.max(0,paths[i].length-1)
+ })
+ if(marker!=null)art+=at(...centerCell(marker),1,'<circle class="glint" r="39" fill="none" stroke="#fff" stroke-width="6"/>')
+ if(document.activeElement===board)art+=at(...centerCell(focusCell),1,'<rect x="-45" y="-45" width="90" height="90" rx="9" stroke="white" stroke-width="3" fill="none"/>')
+ $('overlay').innerHTML=art
+ $('lit').textContent=paths.filter((_,i)=>complete(i)).length+' / '+n
+ $('moves').textContent=spent+' / '+cap
+ $('moves').style.color=spent>cap?'#ff8074':spent>par?'#f8c369':''
+ $('par').textContent=par
+ $('supply').firstChild.style.width=Math.max(0,(cap-spent)/cap*100)+'%'
+ $('remaining').textContent=(cap-spent)+' секц.'
+ $('undo').disabled=!past.length
+ $('erase').disabled=won||!paths[feed]?.length
+ $('hint').disabled=won
+ $('help').innerHTML=won?'Линии подключены!<small>Нажми, чтобы увидеть итог.</small>':(err||tip||(spent>cap?'Перерасход: '+(spent-cap)+' секц. Сократи линии.':'Соедини станцию и дом с одной буквой.'))+'<small>'+(err||tip?'Нажми «Правила» для пояснения.':sheet.bridges.length?'На мосту линии пересекаются без поворота.':sheet.pairs.some(p=>p.length>2)?'Подключи ромбы по пути. Каждый шаг стоит одну секцию.':'Веди по клеткам без пересечений. Касайся пути, чтобы укоротить.')+'</small>'
+}
+function beginLine(p,id){
+ if(won||stroke||p<0||sheet.rock.includes(p))return
+ tip=err='';marker=null
+ if(over(p)){
+  if(paths[feed].length&&distanceXY(paths[feed].at(-1),p)===1){
+   stroke={id,old:paths.map(q=>q.slice()),last:p};follow(p)
+  }else err='На мост въезжай по прямой с соседней клетки.'
+  renderRoutes();return
+ }
+ let own=wireAt(p),terminal=usedBy(p)
+ stroke={id,old:paths.map(q=>q.slice()),last:p}
+ if(paths[feed].length&&!complete(feed)&&distanceXY(paths[feed].at(-1),p)===1&&(terminal===feed||terminal<0)&&own<=-1)insertStep(feed,p)
+ else if(own>=0||terminal>=0){
+  feed=own>=0?own:terminal
+  let path=paths[feed],pos=path.indexOf(p)
+  if(pos>=0){path.length=pos+1}
+  else if(sheet.pairs[feed][2]!==p)paths[feed]=[p]
+  else err='Ромб — подстанция. Начни от дома или станции.'
+ }else if(!paths[feed].length)err='Начни со станции или дома.'
+ else follow(p)
+ renderRoutes()
+}
+function follow(p){
+ if(p<0||!paths[feed].length)return
+ let path=paths[feed],last=path.at(-1)
+ if(p===last)return
+ if(path.includes(p)&&over(p)&&distanceXY(p,last)===1){insertStep(feed,p);return}
+ if(p%side!==last%side&&Math.floor(p/side)!==Math.floor(last/side))return
+ const step=Math.sign(p-last)*(p%side===last%side?side:1)
+ for(let limit=0;limit<side&&path.at(-1)!==p;limit++){
+  let oldLength=path.length
+  if(!insertStep(feed,path.at(-1)+step)||path.length<oldLength)break
+  if((path.at(-1)-p)*step>0)break
+ }
+}
+function endLine(){
+ if(!stroke)return
+ let old=stroke.old;stroke=null;settle(old)
+}
+function surveyRules(){
+ modal.className='instructions'
+ panel.innerHTML='<h2>Прокладка ЛЭП</h2><p><b>1. Соедини пары.</b> Начни с квадрата со знаком молнии или с дома. Веди по клеткам вверх, вниз, вправо или влево. Можно нажимать по очереди. Заполнять всё поле не нужно.</p><p><b>2. Оставь проход.</b> Скалы непроходимы. Линии могут пересекаться только на мосту, который проходится целиком по прямой. Ромб по пути обязателен для линии с той же буквой.</p><p><b>3. Уложись в запас.</b> Шаг стоит одну секцию. Кабеля хватает впритык. За расчётный минимум получишь звезду. Можно выйти за лимит во время примерки.</p><p>Коснись участка линии, чтобы убрать её хвост. «Отмена» возвращает состояние до жеста. «Стереть» очищает выбранную линию. Подсказка отмечает одну клетку примера решения.</p><button class="primary">Понятно</button>'
+ panel.querySelector('button').onclick=()=>modal.close()
+ modal.showModal()
+}
+function installProject(){
+ document.body.classList.add('project')
+ document.querySelector('.brand small').textContent='ПРОЕКТНЫЙ ОТДЕЛ'
+ const labels=document.querySelectorAll('nav .stat small')
+ labels[0].textContent='Линии';labels[1].textContent='Кабель';labels[2].textContent='План ★'
+ $('frame').insertAdjacentHTML('beforeend','<aside id="survey"><div class="kicker" id="surveyTitle"></div><h2 id="surveyName"></h2><p id="brief"></p><div id="feeders"></div><div id="coil">Остаток кабеля<b id="remaining"></b><div id="supply"><div></div></div>Один шаг — одна секция</div><div id="tools"><button id="erase">Стереть</button><button id="rules">Правила</button></div></aside>')
+ board.setAttribute('tabindex','0')
+ board.setAttribute('aria-label','Прокладка линий. Стрелки для выбора, пробел для прокладки.')
+ $('erase').onclick=erase;$('rules').onclick=surveyRules
+ $('undo').onclick=routeUndo;$('hint').onclick=surveyHint
+ $('reset').onclick=()=>start(index)
+ const cell=e=>{
+  let r=board.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)*side/r.width),y=Math.floor((e.clientY-r.top)*side/r.height)
+  return x<0||y<0||x>=side||y>=side?-1:x+y*side
+ }
+ board.onpointerdown=e=>{
+  if(stroke||won||e.button!==0)return
+  e.preventDefault();board.setPointerCapture(e.pointerId)
+  let p=cell(e)
+  beginLine(p,e.pointerId)
+ }
+ board.onpointermove=e=>{
+  if(!stroke||stroke.id!==e.pointerId)return
+  let p=cell(e)
+  if(p<0||p===stroke.last)return
+  stroke.last=p;follow(p);renderRoutes()
+ }
+ board.onpointerup=e=>{
+  if(stroke?.id===e.pointerId){
+   let p=cell(e)
+   if(p>=0&&p!==stroke.last)follow(p)
+   endLine()
+  }
+ }
+ board.onpointercancel=board.onlostpointercapture=e=>{if(stroke?.id===e.pointerId)endLine()}
+ board.onkeydown=e=>{
+  if(won||stroke)return
+  let d={ArrowUp:-side,ArrowDown:side,ArrowLeft:-1,ArrowRight:1}[e.key]
+  if(d){e.preventDefault();let p=focusCell+d;if(p>=0&&p<side*side&&distanceXY(focusCell,p)===1)focusCell=p;renderRoutes()}
+  if(e.key===' '||e.key==='Enter'){e.preventDefault();beginLine(focusCell,-1);endLine()}
+  if(e.key==='Backspace'){e.preventDefault();routeUndo()}
+ }
+ board.onfocus=board.onblur=()=>{if($('overlay'))renderRoutes()}
+ window.onresize=()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{endLine();routeLayout();renderRoutes()})}
+}
+function switchMode(){
+ location.hash=project?'classic':'routes'
+}
+window.addEventListener('hashchange',()=>{if(project!==(location.hash!=='#classic'))location.reload()})
+if(project){surveys.forEach((s,i)=>goals[i]=s.plan);installProject()}
 const opening=saved.index
 start(areas[opening]?opening:0,true)
-if(!past.length)atlas(false)
+if(!project&&!past.length)atlas(false)
 </script></html>
