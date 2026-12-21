@@ -109,6 +109,79 @@ dialog::backdrop{background:#040e16bc;backdrop-filter:blur(4px)}dialog h2{font-s
 }
 @media(prefers-reduced-motion:reduce){#modal.atlas .mapPower,.sparkFront{animation:none}}
 
+#modal.file,#modal.print,#modal.receiver{width:min(680px,96vw);max-height:94dvh;padding:22px;text-align:left;overflow:auto}
+#modal.print{width:min(420px,94vw)}#modal.receiver{width:min(480px,94vw)}
+#modal.file h2,#modal.receiver h2{font-size:25px}
+#modal.file #close,#modal.receiver #close,#modal.print #close{right:6px;top:7px}
+#modal .backline{display:flex;align-items:center;gap:9px;margin-top:15px}
+.backline button{flex:1;padding:0 8px}
+#modal .atlasBottom{flex-wrap:wrap;gap:9px}
+#modal .switches{flex-wrap:wrap}
+#modal .switches button{margin:0}
+#modal .switches #career{color:#ffda85;border-color:#9f7742}
+#modal .switches #tune.playing{border-color:#73d8c1;color:#8ce6d3}
+#modal .award{margin:6px 0 0;min-height:32px;font-size:13px;background:#733827;border-color:#d7784a}
+.idbook{margin-top:15px;padding:8px;background:#803326;border-radius:8px;box-shadow:inset 0 0 0 3px #47231c}
+.paper{background:repeating-linear-gradient(36deg,#80644609 0 1px,transparent 1px 5px),#eee0b9;color:#272b2a;position:relative;padding:16px;box-shadow:inset 0 0 25px #a0632840}
+.printline{display:flex;align-items:center;justify-content:space-between;gap:8px;font:700 12px Georgia,serif;letter-spacing:.08em;border-bottom:2px solid #81382a;color:#88301e;padding-bottom:8px}
+.photo{width:110px;flex:none;box-shadow:0 2px 3px #2e24164a;border:4px solid ivory;background:#b2ad95;transform:rotate(-2deg);position:relative}
+.photo svg{display:block;width:100%}
+.identity{display:flex;gap:21px;margin:16px 0;align-items:center}
+.bio{flex:1;min-width:0}.bio label,.bio small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#735544;font-weight:700}
+.bio input,.bio strong{display:block;background:none;border:0;border-bottom:1px dotted #74543e;font:700 20px Georgia,serif;padding:5px 0;color:#2f302b;width:100%;border-radius:0}
+.bio input{margin-bottom:12px}.bio strong{color:#9d331e}
+.stamp{position:absolute;bottom:-9px;right:-17px;border:3px double #90342add;border-radius:50%;width:45px;height:45px;display:grid;place-items:center;font-size:27px;color:#90342add}
+#modal .paper p{color:#493728;font-size:13px;line-height:1.3;margin:7px 0}
+.meter{width:100%;height:6px;background:#bcae8e}.meter div{height:100%;background:#a33e2c}
+.album{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.album button{display:block;border-radius:3px;width:100%;overflow:hidden;padding:0;position:relative}
+.album svg,.artwork{display:block;width:100%;height:auto}
+.album button.pending svg{filter:grayscale(1);opacity:.24}
+.album span{position:absolute;top:40%;left:10%;width:80%;color:#ffedc4;background:#10212bf2;text-align:center;padding:5px 0;border-radius:5px}
+.albumTitle{font-size:14px;font-weight:600;color:#f9d99e;margin:16px 0 8px}
+.medals{display:flex;gap:16px;margin-top:16px}
+.medals div{display:flex;align-items:center;gap:7px;flex:1;font-size:12px;line-height:1.2}
+.medals svg{width:34px;flex:none}.medals .missing{opacity:.52;filter:grayscale(1)}
+#wall{width:min(100%,46vh);margin:auto}
+#printInfo{font-size:14px;text-align:center;margin-bottom:0}
+.radioBox{background:linear-gradient(95deg,#974f2e,#552e21);padding:15px;border:3px solid #573423;border-radius:12px;margin:17px 0 12px}
+.dial{background:repeating-linear-gradient(90deg,#ffde8b 0 1px,transparent 1px 3%) left top /100% 10px no-repeat,#273023;color:#ffd68b;font:700 13px monospace;display:flex;justify-content:space-around;padding:19px 0 10px;border:4px solid #39231a;position:relative;text-shadow:0 0 8px #ffac39}
+.dial:before{position:absolute;left:49%;content:'';top:0;width:3px;height:100%;background:#ff5933}
+.grille{height:40px;background:repeating-linear-gradient(#2d1d15 0 4px,#ab7041 5px 8px);margin:11px 0 0;border-radius:5px}
+#volume{accent-color:#ffbf56;display:block;width:100%;margin:12px 0 17px}
+#modal .receiverNote{font-size:13px;margin:8px 0}
+.plume{animation:drift 3.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.fall{stroke-dasharray:5 6;animation:pour .8s linear infinite}
+@keyframes pour{to{stroke-dashoffset:-22}}
+@keyframes drift{0%{opacity:.08;transform:translate(-3px,9px) scale(.6)}35%{opacity:.4}100%{opacity:0;transform:translate(13px,-20px) scale(1.5)}}
+@media(max-width:620px){
+ #modal.file,#modal.print,#modal.receiver{padding:15px}
+ .identity{gap:15px}.photo{width:72px}.paper{padding:12px}.printline{font-size:10px}
+ .bio input,.bio strong{font-size:16px}.bio small,.bio label{font-size:10px}
+ .album{grid-template-columns:repeat(3,1fr)}.medals{gap:6px}.medals div{flex-direction:column;font-size:11px;text-align:center}.medals svg{width:28px}
+ #modal .switches{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:5px}
+ #modal .switches button{padding:0 4px;min-height:32px}
+ #modal.atlas #viewport:not(.fit){max-height:37dvh}
+ #modal.atlas .details{gap:8px}
+}
+@media(prefers-reduced-motion:reduce){.plume,.fall{animation:none}}
+.freight{animation:train linear infinite}
+@keyframes train{from{transform:translateX(-65px)}to{transform:translateX(var(--end))}}
+@media(prefers-reduced-motion:reduce){.freight{animation:none;transform:translateX(43%)}}
+@media(max-width:620px){
+ .printline{font:700 10px Arial,sans-serif;letter-spacing:0}
+ #modal.atlas .details:has(.award){padding:9px 12px}
+ #modal.atlas .details:has(.award) h3{font-size:18px}
+ #modal.atlas .details:has(.award) .report{font-size:12px}
+ #modal.atlas .details:has(.award) p{margin-top:3px}
+}
+@media(min-width:761px){
+ #modal.atlas:has(.award) #viewport:not(.big) #country{max-height:clamp(210px,calc(96dvh - 355px),56dvh)}
+ #modal.atlas .details:has(.award){padding-block:12px}
+}
+@media(min-width:761px) and (max-width:965px){
+ #modal.atlas .keys{display:none}
+}
 </style>
 <main>
 <header><div class="brand"><svg id="bolt" viewBox="0 0 54 60"><path fill="#e65639" d="M0 0H54V48L27 60 0 48Z"/><path fill="#fff1ce" d="M29 6H44L27 24H39L13 50 22 30H11Z"/></svg><div><h1>План ГОЭЛРО</h1><small>СВЕТ В КАЖДЫЙ ДОМ</small></div></div>
@@ -164,7 +237,7 @@ function tone(freq,delay=0){
  o.frequency.value=freq;o.connect(g).connect(mixer);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.075,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+.72);o.start(t);o.stop(t+.75)}catch{}
 }
 function speaker(){$('sound').innerHTML=icon('M3 9h4l5-4v14l-5-4H3z '+(saved.mute?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8 M19 5q7 7 0 14'));$('sound').title=saved.mute?'Включить звук':'Выключить звук';$('sound').setAttribute('aria-label',$('sound').title)}
-speaker();$('sound').onclick=()=>{saved.mute=!saved.mute;if(mixer)mixer.gain.value=saved.mute?0:1;if(saved.mute)synth?.cancel();speaker();save();tone(660)}
+speaker();$('sound').onclick=()=>{saved.mute=!saved.mute;if(mixer)mixer.gain.value=saved.mute?0:1;if(saved.mute)synth?.cancel();speaker();save();radioStart();tone(660)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){synth?.cancel();audio?.suspend()}else if(!saved.mute)audio?.resume()})
 
 
@@ -358,7 +431,7 @@ function plant(){
  if(type===0){
  st=`<path d="M-69-23L-44-36H51L71-22V19L-69 24Z" fill="#405665"/>
  <path d="M-50-23H48L64 38H-66Z" fill="#8faaa9"/>
- ${many(5,i=>at(-40+i*20,0,1,'<rect x="-8" y="-19" width="16" height="36" fill="#172f42"/><path d="M-7-7H7L9 32L6 42L1 38L-6 44L-9 32Z" fill="url(#lake)"/><path d="M-3-6L-4 31M3-9L4 35" stroke="#e0ffff" stroke-width="2" opacity=".67"/>'))}
+ ${many(5,i=>at(-40+i*20,0,1,'<rect x="-8" y="-19" width="16" height="36" fill="#172f42"/><path d="M-7-7H7L9 32L6 42L1 38L-6 44L-9 32Z" fill="url(#lake)"/><path class="fall" d="M-3-6L-4 31M3-9L4 35" stroke="#e0ffff" stroke-width="2" opacity=".67"/>'))}
  <path d="M-68-27H68V-18H-68Z" fill="#c2d3ca" stroke="#405561"/>
  ${many(9,i=>at(-64+i*16,-27,1,'<path d="M0 0V-8" stroke="#1b3b45" stroke-width="2"/><circle cy="-8" r="2" fill="#ffdf7b"/>'))}
  <path d="M-64-34H64" stroke="#ceb779"/>
@@ -366,11 +439,11 @@ function plant(){
  }else if(type===1){
  st=many(3,i=>at(-33+i*33,1,i===1?1:.83,`<path d="M-11 0L-7-87H7L11 0Z" fill="url(#concrete)"/><path d="M0-86V-18" stroke="#be4738" stroke-width="14" stroke-dasharray="12 12"/>
  <ellipse cy="-87" rx="8" ry="3" fill="#453236"/>
- ${many(4,j=>`<circle cx="${2+j*3}" cy="${-97-j*6}" r="${6+j*2}" opacity=".23" fill="#c5c9c3"/>`)}`))
+ ${many(4,j=>`<circle class="plume" style="animation-delay:-${j*.9}s" cx="${2+j*3}" cy="${-97-j*6}" r="${6+j*2}" opacity=".23" fill="#c5c9c3"/>`)}`))
  }else{
  st=many(2,i=>at(-29+i*58,0,.98,`<path d="M-30 1Q-11-38-23-77H23Q11-38 30 1Z" fill="url(#concrete)"/><path d="M-21-68H21M-20-58H20" stroke="#ac5642" stroke-width="5"/>
  <ellipse cy="-77" rx="23" ry="6" fill="#475761" stroke="#d1d9d0" stroke-width="3"/>
- ${many(4,j=>`<ellipse cx="${j*4-2}" cy="${-88-j*6}" rx="${14+j*2}" ry="10" fill="#d4eeee" opacity=".22"/>`)}`))
+ ${many(4,j=>`<ellipse class="plume" style="animation-delay:-${j*.9}s" cx="${j*4-2}" cy="${-88-j*6}" rx="${14+j*2}" ry="10" fill="#d4eeee" opacity=".22"/>`)}`))
  }
  let xoff=type===0?-42:0,yoff=type===0?-23:22
  st+=at(xoff,yoff,type===0?.72:1,`<path d="M-55 4V-27H34V4Z" fill="#9e6447"/><path d="M34-27L53-36V-6L34 4Z" fill="#65493c"/><path d="M-57-27L-39-37H54L35-27Z" fill="#bac2ae"/>${many(8,i=>`<rect x="${-50+i*10}" y="-21" width="6" height="14" fill="#ffe283"/>`)}<path d="M-55-14H33" stroke="#7e513c" stroke-width="2"/>`)
@@ -430,7 +503,7 @@ function draw(previous){
  seen.push(p)
  hot+=at(...p,S,'<circle class="glint" r="20" fill="#ff533657"/><circle r="12" fill="#cc462f" stroke="#ffb084" stroke-width="1.8"/><path d="M-4-4L4 4M4-4L-4 4" stroke="#fff1d6" stroke-width="3" stroke-linecap="round"/>')
  }
- board.innerHTML=defs+base+plant()+nodes+hot+'<g pointer-events="none"><path id="ghost" stroke="#edbaff" stroke-width="4" fill="none" stroke-dasharray="8 4"/><path id="rubber" stroke="#fff2a4" stroke-width="3" stroke-dasharray="6 4"/><circle id="target" r="0" fill="#86ffff33" stroke="#7effff" stroke-width="4"/></g>'
+ board.innerHTML=defs+industrial(lit)+base+plant()+nodes+hot+'<g pointer-events="none"><path id="ghost" stroke="#edbaff" stroke-width="4" fill="none" stroke-dasharray="8 4"/><path id="rubber" stroke="#fff2a4" stroke-width="3" stroke-dasharray="6 4"/><circle id="target" r="0" fill="#86ffff33" stroke="#7effff" stroke-width="4"/></g>'
  $('number').textContent='Район '+String(index+1).padStart(2,'0')
  $('region').textContent=areas[index][0]
  $('number').textContent+=' / '+areas.length
@@ -454,7 +527,7 @@ function start(i,resume=false){
   }
   if(!plan(i,links).steps){links=initial(i);past=[]}
  }
- saved.index=i;checkpoint();layout();draw()
+ saved.index=i;award=null;checkpoint();layout();draw()
  if(!resume)dispatch('На связи диспетчер. Район '+areas[i][0]+'. Приступайте к переключениям.')
 }
 function checkpoint(){saved.session=won?null:{id:index,swaps:past};save()}
@@ -468,7 +541,13 @@ function move(c,a,b){
  relay();tone(after>=before?370:220,.07)
  if(after>before){tone(554,.11);tone(740,.2)}
  if(after===n){
- won=true;saved.records??={};saved.records[index]=Math.min(saved.records[index]||Infinity,past.length)
+ won=true;saved.records??={}
+ const fresh=!served(index),beforeCount=totals().done
+ saved.records[index]=Math.min(saved.records[index]||Infinity,past.length)
+ if(fresh){
+  const k=Math.floor(index/4),done=beforeCount+1
+  award={poster:completed(k)===4?k:null,rank:done%4===0?ranks[done/4]:null}
+ }
  ;[440,554,659,880].forEach((v,i)=>tone(v,.32+.14*i));timeout=setTimeout(finish,1750)
  }else if(after>before)msg='Есть ток! Посёлков со светом — '+after+' из '+n+'.<small>Следи за линиями от станции до домов.</small>'
  else msg='Нажми на посёлок, чтобы проследить его линию.<small>Крестик перекрывает ток по обоим проводам.</small>'
@@ -648,9 +727,11 @@ function atlasArt(flash){
  ${power}</g>
  <g class="landname" text-anchor="middle"><text x="263" y="30">СЕВЕРНЫЙ ОКЕАН</text><text x="139" y="424">ЮЖНОЕ МОРЕ</text><text x="829" y="450">ТИХИЙ ОКЕАН</text></g>
  <g transform="translate(61 82)" stroke="#9fc2c0" fill="none"><circle r="25"/><circle r="31" stroke-dasharray="1 5"/><path d="M-34 0H34M0-32V32"/><path d="M0-27L7 10L0 4L-7 10Z" fill="#f9b85f" stroke="none"/><text y="-38" text-anchor="middle" stroke="none" fill="#bed0cb" font-size="14">С</text></g>
+ ${era()>0?mapTrain():''}
  ${network}${pins}</svg>`
 }
-function atlas(victory=false){
+let award=null
+function atlas(victory=false,focusSite){
  modal.className='atlas'
  const {homes,total,done,stars}=totals()
  const compact=matchMedia('(max-width:760px)').matches
@@ -658,13 +739,16 @@ function atlas(victory=false){
  let next=areas.findIndex((_,i)=>i>index&&!served(i))
  if(next<0)next=pending
  const title=victory?(done===areas.length?'Вся страна со светом!':past.length===par?'План выполнен!':'Есть свет!'):'План электрификации'
- panel.innerHTML=`<div class="atlasTop"><div><div class="kicker"><i>★</i> План ГОЭЛРО　 /　${Math.round(homes*100/total)}% сети</div><h2>${title}</h2></div>
+ panel.innerHTML=`<div class="atlasTop"><div><div class="kicker"><i>★</i> ${eras[era()]}　 /　${Math.round(homes*100/total)}% сети</div><h2>${title}</h2></div>
  <div class="mapstats"><div><b>${done} / 24</b><small>Районы</small></div><div><b>${homes} / ${total}</b><small>Посёлки со светом</small></div><div><b>★ ${stars}</b><small>За минимум ходов</small></div></div></div>
  <div id="viewport">${atlasArt(victory?index:null)}</div>
  <div class="atlasBottom"><div class="keys"><span>Нет света</span><span>Подключён</span><span>По плану</span></div>
- <div class="switches"><button id="zoom"></button><button id="list">Список и голос</button></div></div>
+ <div class="switches"><button id="career">★ Личное дело</button><button id="tune" class="${saved.music&&!saved.mute?'playing':''}">♫ Радио</button><button id="zoom"></button><button id="list">Список районов</button></div></div>
  <div class="details"><div id="info" aria-live="polite"></div><div class="buttons" id="actions"></div></div>`
  const viewport=$('viewport')
+ if(compact&&victory)viewport.className='fit'
+ $('career').onclick=profile
+ $('tune').onclick=receiver
  let chosen=index
  function center(){
   const pin=panel.querySelector('[data-site="'+chosen+'"]').getBoundingClientRect(),box=viewport.getBoundingClientRect()
@@ -676,13 +760,25 @@ function atlas(victory=false){
   for(let node of panel.querySelectorAll('.pin'))node.setAttribute('aria-pressed',String(+node.dataset.site===i))
   const a=areas[i],record=saved.records?.[i],result=victory&&i===index
   const desc=i<12?'Свободный обмен':i<16?'Только соседи':i<20?'Связанные опоры':'Соседи и связанные опоры'
-  const status=result?'Ходы: '+past.length+'　·　План: '+par+'　·　Рекорд: '+record:desc+'　·　План: '+goals[i]+(record?'　·　Рекорд: '+record:'')
+  const status=result&&past.length?'Ходы: '+past.length+'　·　План: '+par+'　·　Рекорд: '+record:desc+'　·　План: '+goals[i]+(record?'　·　Рекорд: '+record:'')
   $('info').innerHTML='<div class="kicker">Район '+String(i+1).padStart(2,'0')+'　 /　'+['ГЭС','ТЭЦ','АЭС'][Math.floor(i/4)%3]+'　 /　'+(record?'Свет есть':'Ждёт подключения')+'</div><h3>'+a[0]+'</h3><p>'+status+'</p>'
   if(record){
    const news=document.createElement('div')
    news.className='report'
    news.innerHTML='<b>СВОДКА</b>'+reports[i]
    $('info').appendChild(news)
+  }
+  if(result&&award?.rank){
+   let rank=document.createElement('p')
+   rank.textContent='Новая должность — '+award.rank
+   $('info').appendChild(rank)
+  }
+  if(record&&completed(Math.floor(i/4))===4){
+   let button=document.createElement('button')
+   button.className='award'
+   button.textContent=result&&award?.poster===Math.floor(i/4)?'★ Получен плакат главы →':'Открыть плакат главы →'
+   button.onclick=()=>printView(Math.floor(i/4))
+   $('info').appendChild(button)
   }
   const advance=result&&next>=0
   const resume=i===index&&!won&&past.length
@@ -707,7 +803,7 @@ function atlas(victory=false){
  $('list').onclick=levels
  if(!modal.open)modal.showModal()
  modal.scrollTop=0
- select(!victory&&!past.length&&served(index)&&next>=0?next:index,true);zoomLabel()
+ select(focusSite??(!victory&&!past.length&&served(index)&&next>=0?next:index),true);zoomLabel()
  if(!compact&&victory)$('next').focus({preventScroll:true})
 }
 const chapters=['Речная долина','Угольный край','Озёрный край','Соседние опоры','Связанные опоры','Единая сеть']
@@ -736,15 +832,18 @@ function levels(){
  })
  panel.insertAdjacentHTML('beforeend','<button id="toMap">← На карту</button>')
  $('toMap').onclick=()=>atlas(won)
+ bindVoice()
+ if(!modal.open)modal.showModal()
+ modal.scrollTop=0
+}
+function bindVoice(after=()=>{}){
  refreshVoice()
  $('voice').onchange=e=>{
   saved.voice=e.target.checked
-  if(saved.voice){saved.mute=false;if(mixer)mixer.gain.value=1;speaker();dispatch('Диспетчер на связи. Линия готова.')}
+  if(saved.voice){unmute();dispatch('Диспетчер на связи. Линия готова.')}
   else synth?.cancel()
-  save()
+  save();after()
  }
- if(!modal.open)modal.showModal()
- modal.scrollTop=0
 }
 function refreshVoice(){
  if(!$('voice'))return
@@ -759,6 +858,196 @@ function finish(){
 }
 let resizeFrame
 window.onresize=()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{drag=null;layout();draw()})}
+const ranks=['Молодой инженер','Инженер участка','Старший инженер','Начальник смены','Главный инженер','Начальник энергосистемы','Главный энергетик страны']
+const eras=['Первые станции','Большие стройки','Единая энергосистема']
+const slogans=[['СИЛА РЕКИ','СВЕТ В ДОМАХ'],['ДАЁШЬ ТОК','ЗАВОДАМ!'],['АТОМ','ДЛЯ МИРА'],['ПО СТАЛЬНЫМ','МАГИСТРАЛЯМ'],['ВМЕСТЕ','ЗАЖЖЁМ СВЕТ'],['ОДНА СТРАНА','ОДНА СЕТЬ']]
+const era=()=>Math.min(2,Math.floor(totals().done/8))
+const completed=k=>[0,1,2,3].filter(j=>served(k*4+j)).length
+function starShape(x,y,r,fill){
+ const pts=Array.from({length:10},(_,i)=>[x+Math.sin(i*Math.PI/5)*r*(i%2?.41:1),y-Math.cos(i*Math.PI/5)*r*(i%2?.41:1)])
+ return '<polygon fill="'+fill+'" points="'+pts.join(' ')+'"/>'
+}
+function litho(k){
+ const ink='#102f3a',red='#c63820',cream='#f8e4b4',blue='#347880'
+ const rect=(x,y,w,h,f)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'"/>'
+ const shape=(p,f)=>'<path d="'+p+'" fill="'+f+'"/>'
+ const line=(p,f,w)=>'<path d="'+p+'" stroke="'+f+'" stroke-width="'+w+'" fill="none"/>'
+ const disk=(x,y,r,f)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'"/>'
+ function mast(x,y,s){return at(x,y,s,line('M-44 0L0-202L44 0M-35-38L27-79H-27L35-38H-35L20-114H-20L35-38M-51-157H51L14-139H-14ZM-66-119H66L20-102H-20Z',ink,6))}
+ const radiate=(x,y,color)=>many(17,i=>'<path transform="translate('+x+' '+y+') rotate('+i*360/17+')" d="M0 0L-31-440H40Z" fill="'+color+'"/>')
+ let sky=rect(0,0,300,280,cream)+radiate(199,114,'#edc982')+disk(199,114,82,red)
+ let art=''
+ if(k===0){
+  art=shape('M0 107L300 194V280H0Z',blue)+shape('M0 88L300 171V207L0 240Z',ink)
+   +many(7,i=>shape('M'+(i*44+4)+' '+(107+i*12)+'l31 8 22 126-52 15Z',cream)+shape('M'+(i*44+9)+' '+(117+i*12)+'l17 4 19 121-32 5Z',blue))
+   +mast(81,122,.53)+line('M0 16Q155 134 310 10M0 33Q155 156 310 21',ink,2)
+   +many(6,i=>line('M0 '+(240+i*5)+'l72 -9 60 10 95 -20 82 4',i%2?cream:ink,3))
+ }else if(k===1){
+  art=many(4,i=>at(45+62*i,207,1-i*.14,shape('M-21 0L-14-172H14L21 0Z',ink)+shape('M-17 0L-11-172H0V0Z',red)+rect(-17,-163,34,6,cream)+shape('M-10-176Q-12-192 30-203L145-251L74-191L12-176Z',blue)))
+  art+=shape('M0 202L60 158V190L130 147V180L215 133V160L300 117V280H0Z',ink)+many(9,j=>rect(15+j*33,207-j*4,20,37,'#efab48'))
+ }else if(k===2){
+  sky=rect(0,0,300,280,blue)+disk(156,105,98,cream)
+  art=disk(156,86,11,red)+many(3,i=>'<ellipse cx="156" cy="86" rx="76" ry="24" stroke="'+red+'" stroke-width="4" fill="none" transform="rotate('+60*i+' 156 86)"/>')
+  art+=many(3,i=>at([146,238,49][i],267,[.7,.98,1.12][i],shape('M-64 0Q-21-79-44-144H44Q23-70 65 0Z',ink)+shape('M-59 0Q-18-85-40-141H-9Q-3-48-26 0Z',cream)+rect(-43,-139,86,10,red)))
+ }else if(k===3){
+  art=shape('M0 115L84 52 129 108 162 86 300 154V273H0Z',blue)+shape('M35 94L84 52 125 105 84 81 68 92 76 74Z',cream)
+   +line('M0 287L304 164M12 312L317 186',ink,13)
+   +many(4,i=>at(274-47*i,158+19*i,.95-i*.075,shape('M-50-72H7L16 0H-50Z',red)+rect(-45,-62,34,22,ink)+rect(-50,-21,64,7,cream)+disk(-19,-4,8,ink)))
+   +shape('M-8 149L72 124L112 154V232L36 265L-12 246Z',ink)+shape('M1 163L69 142 94 161 4 190Z',cream)+shape('M6 199L96 172V215L4 245Z',red)+disk(49,205,12,cream)+line('M0 67L300 9M165 103L150 41L107 49L131 112',ink,3)
+ }else if(k===4){
+  sky=rect(0,0,300,280,red)+radiate(147,112,'#ed7034')
+  art=disk(148,103,68,cream)+shape('M85 129L116 189H184L212 129Z',cream)+rect(116,188,68,41,ink)+many(3,i=>line('M116 '+(199+i*11)+'l68-7',cream,4))
+   +shape('M151 43L110 117H144L132 168L188 85H153L180 43Z',red)+mast(36,280,.81)+mast(266,280,.81)
+ }else{
+  sky=rect(0,0,300,280,ink)+radiate(157,238,'#1c4652')
+  art=starShape(158,63,52,red)+many(10,i=>at(i*33,273,1,rect(0,-70-i*19%68,31,149,blue)+many(4,j=>rect(6,-72+j*15,17,6,cream))))
+   +shape('M0 253L145 178L300 213V279H0Z',ink)+mast(147,265,.78)+line('M0 79Q148 229 300 83M0 106Q148 263 300 106',cream,3)
+ }
+ const [a,b]=slogans[k]
+ const type=(t,y,size,col)=>'<text x="150" y="'+y+'" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="'+size+'" font-weight="1000" letter-spacing="-1.3" fill="'+col+'">'+t+'</text>'
+ let grain='',seed=103
+ const r=()=>((seed=seed*16807%2147483647)/2147483647)
+ for(let i=0;i<850;i++)grain+='M'+Math.floor(r()*300)+' '+Math.floor(r()*366)+'h'+(i%3+1)
+ return '<svg class="artwork" viewBox="0 0 300 366" aria-label="'+a+' '+b+'" role="img">'+sky+art+shape('M0 267L300 236V366H0Z',cream)+shape('M0 267L300 236V244L0 275Z',red)+type(a,305,Math.min(41,340/a.length),ink)+type(b,345,Math.min(40,335/b.length),red)+'<path d="'+grain+'" stroke="#7a491d" stroke-opacity=".23"/><rect x="4" y="4" width="292" height="358" stroke="'+cream+'" stroke-width="8" fill="none"/></svg>'
+}
+function badge(i){
+ return '<svg viewBox="0 0 50 62"><path d="M6 2H44V25L25 39 6 25Z" fill="'+['#b9543b','#43878d','#b9543b'][i]+'" stroke="#efbe64" stroke-width="2"/><path d="M13 3V29M37 3V29" stroke="#efbe64" stroke-width="3"/><circle cx="25" cy="39" r="20" fill="#efa745" stroke="#ffe598" stroke-width="3"/>'+starShape(25,39,17,'#9d291e')+'</svg>'
+}
+function portraitArt(){
+ return '<svg viewBox="0 0 110 132"><path fill="#535752" d="M0 132V112L38 88H76L110 110V132Z"/><path fill="#f0e7cc" d="M35 89L53 129L81 91L64 77H48Z"/><path fill="#363937" d="M47 104L53 112L48 129H62L58 111L65 104L55 98Z"/><path fill="#665c4d" d="M27 56L24 38L46 17L80 31L78 64L64 85H41Z"/><path fill="#e6ccaa" d="M33 47L43 41L75 46L80 62L76 78L64 92H52L39 77L30 71L28 61L36 62Z"/><path fill="#bd9877" d="M41 49L52 55L48 68L57 87L67 89L61 94L47 88L38 73L29 69L34 59L41 65Z"/><path fill="#50493d" d="M46 56L59 54L60 58L46 59ZM66 55L76 53L77 56L66 58ZM54 79L69 77L64 81Z"/><path fill="none" stroke="#785f4c" stroke-width="2" d="M64 59L69 70L62 71"/><path fill="#f4e7bc" d="M18 48L22 27Q30 7 55 8Q84 9 88 39L99 44L30 54Z"/><path fill="#a08c63" d="M22 44L88 36L100 44L29 54Z"/><path fill="#c9b384" d="M48 36L50 7H58L65 35Z"/>'+starShape(54,26,9,'#805d48')+'</svg>'
+}
+function profile(){
+ modal.className='file'
+ let {done,stars}=totals(),rank=Math.floor(done/4)
+ panel.innerHTML=`<h2>Личное дело</h2>
+ <div class="idbook"><div class="paper">
+ <div class="printline"><span>★　ЭНЕРГОСТРОЙ</span><span>УДОСТОВЕРЕНИЕ № 024</span></div>
+ <div class="identity"><div class="photo">${portraitArt()}<div class="stamp">★</div></div>
+ <div class="bio"><label for="operator">Имя или позывной</label><input id="operator" maxlength="24" placeholder="Ваше имя" autocomplete="off"><small>Должность</small><strong>${ranks[rank]}</strong></div></div>
+ <div class="meter"><div style="width:${done/24*100}%"></div></div>
+ <p>${done} из 24 районов　·　★ ${stars}　·　${eras[era()]}</p>
+ <p>${rank===6?'Высшее звание присвоено.':('Следующая должность при '+(rank*4+4)+' из 24 районов — '+ranks[rank+1].toLowerCase()+'.')}</p></div></div>
+ <div class="medals">${['Первый свет','Мастер плана','Свет всей стране'].map((name,i)=>{
+  const ok=[done>=1,stars>=12,done===24][i]
+  return '<div class="'+(ok?'':'missing')+'">'+badge(i)+'<span>'+name+'<br>'+(ok?'Вручено':['1 район','12 звёзд','24 района'][i])+'</span></div>'
+ }).join('')}</div>
+ <div class="albumTitle">Коллекция плакатов　·　${chapters.filter((_,i)=>completed(i)===4).length} / 6</div>
+ <div class="album"></div><p class="receiverNote">Плакат выдаётся за все четыре района главы. Нажми на карточку, чтобы посмотреть плакат или выбрать недостающий район.</p>
+ <div class="backline"><button id="back">← На карту</button></div>`
+ $('operator').value=saved.callsign||''
+ $('operator').oninput=e=>{saved.callsign=e.target.value;save()}
+ chapters.forEach((title,k)=>{
+  let button=document.createElement('button'),count=completed(k)
+  button.setAttribute('aria-label',title+' '+count+' из 4')
+  button.title=title
+  button.className=count===4?'':'pending'
+  button.innerHTML=litho(k)+(count===4?'':'<span>'+count+' / 4</span>')
+  button.onclick=()=>{if(count===4)printView(k);else atlas(false,areas.findIndex((a,i)=>Math.floor(i/4)===k&&!served(i)))}
+  panel.querySelector('.album').appendChild(button)
+ })
+ $('back').onclick=()=>atlas(won)
+ modal.scrollTop=0
+}
+function printView(k){
+ if(completed(k)!==4)return
+ modal.className='print'
+ panel.innerHTML='<div class="kicker">Плакат № 0'+(k+1)+'　·　'+chapters[k]+'</div><div id="wall">'+litho(k)+'</div><p id="printInfo">Подключены все районы главы</p><div class="backline"><button id="albumBack">Личное дело</button><button class="primary" id="back">На карту</button></div>'
+ $('albumBack').onclick=profile;$('back').onclick=()=>atlas(won)
+ modal.scrollTop=0
+}
+let radioBus,radioLoop,air,beat=0
+// Original 16-bar theme. Schedule against audio time to avoid timer drift.
+const melody=[60,64,67,69,67,64,62,0,60,64,67,72,71,67,64,0,65,69,72,74,72,69,65,0,64,67,71,69,67,64,62,0,57,60,64,69,67,64,60,0,62,65,69,72,71,69,65,0,67,71,74,76,74,71,67,0,64,62,60,64,67,64,60,0]
+function radioStep(t){
+ const i=beat++%64,bass=[36,36,41,40,33,38,43,36][Math.floor(i/8)]
+ function note(p,len,vol,wave){
+  let osc=audio.createOscillator(),gain=audio.createGain()
+  osc.type=wave;osc.frequency.value=440*2**((p-69)/12)
+  osc.connect(gain).connect(radioBus)
+  gain.gain.setValueAtTime(.0001,t)
+  gain.gain.exponentialRampToValueAtTime(vol,t+.032)
+  gain.gain.exponentialRampToValueAtTime(.0001,t+len)
+  osc.start(t);osc.stop(t+len+.02)
+ }
+ if(melody[i])note(melody[i],i%8===6?1:.61,.26,'triangle')
+ if(i%2===0)note(bass+(i%4?7:0),.85,.32,'sine')
+ if(i%4===1||i%4===3)note(bass+19,.42,.06,'triangle')
+}
+function radioOff(){
+ clearInterval(radioLoop);radioLoop=null
+ if(air){air.stop();air.disconnect();air=null}
+ if(radioBus){radioBus.disconnect();radioBus=null}
+}
+function radioStart(){
+ if(!saved.music||saved.mute||document.hidden){radioOff();return}
+ if(radioBus)return
+ try{
+  let a=engine(),filter=a.createBiquadFilter()
+  filter.type='lowpass';filter.frequency.value=1750
+  radioBus=a.createGain();radioBus.gain.value=(saved.volume??35)/100*.28
+  radioBus.connect(filter).connect(mixer)
+  let buf=a.createBuffer(1,a.sampleRate*3,a.sampleRate),data=buf.getChannelData(0)
+  for(let i=0;i<data.length;i++)data[i]=(Math.random()-.5)*(Math.random()<.00045?.48:.034)
+  air=a.createBufferSource();air.buffer=buf;air.loop=true;air.connect(radioBus);air.start()
+  let next=a.currentTime+.03
+  function schedule(){
+   if(next<a.currentTime-.25)next=a.currentTime+.01
+   while(next<a.currentTime+.24){radioStep(next);next+=.34}
+  }
+  schedule();radioLoop=setInterval(schedule,100)
+ }catch{radioOff();saved.music=false;save()}
+}
+function receiver(){
+ modal.className='receiver'
+ panel.innerHTML=`<h2>Радиоузел</h2><div class="radioBox"><div class="dial"><span>1600</span><span>1200</span><span>800</span><span>600</span></div><div class="grille"></div></div>
+ <label class="radio"><input id="music" type="checkbox">Музыка и потрескивание эфира</label>
+ <p class="receiverNote">В эфире «Утро на линии» · инструментальная тема</p>
+ <label for="volume">Громкость радио　<output id="volLabel"></output></label><input type="range" id="volume" min="0" max="100">
+ <label class="radio"><input type="checkbox" id="voice"><span id="voicelabel"></span></label>
+ <p class="receiverNote" id="radioState"></p><div class="backline"><button id="soundTest">Проба связи</button><button class="primary" id="back">На карту</button></div>`
+ $('music').checked=!!saved.music
+ $('volume').value=saved.volume??35
+ function update(){
+  $('volLabel').textContent=$('volume').value+'%'
+  $('radioState').textContent=saved.mute?'Общий звук выключен. Проба связи включит звук.':'Диспетчер читает сводки после подключения района.'
+ }
+ $('volume').oninput=e=>{saved.volume=+e.target.value;if(radioBus)radioBus.gain.value=saved.volume*.0028;save();update()}
+ $('music').onchange=e=>{saved.music=e.target.checked;if(saved.music)unmute();radioStart();save();update()}
+ bindVoice(update);update()
+ $('soundTest').onclick=()=>{unmute();save();relay();tone(440,.13);dispatch('Проверка связи. Диспетчер слушает.');update()}
+ $('back').onclick=()=>atlas(won)
+ modal.scrollTop=0
+}
+function unmute(){saved.mute=false;if(mixer)mixer.gain.value=1;speaker();radioStart()}
+document.addEventListener('pointerdown',()=>{if(saved.music&&!saved.mute&&!radioBus)radioStart()},true)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)radioOff();else radioStart()})
+
+function mapTrain(){
+ const d='M86 277 Q145 299 217 307 T353 302 T500 324 T676 285 Q749 257 792 314'
+ const motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'':'<animateMotion path="'+d+'" dur="24s" repeatCount="indefinite" rotate="auto" begin="-5s"/>'
+ const coaches=many(3,k=>'<rect x="'+(-14-k*15)+'" y="-7" width="13" height="6" rx="1" fill="#e4a042" stroke="#21303a"/>')
+ return '<g pointer-events="none"><path d="'+d+'" fill="none" stroke="#1a3338" stroke-width="5" stroke-dasharray="1 3"/><path d="'+d+'" fill="none" stroke="#a79f75" stroke-width="1.8"/><g '+(motion?'':'transform="translate(308 305)"')+'>'+motion+coaches+'<path d="M0-1V-10H9L15-4V-1Z" fill="#e85a39" stroke="#132832"/><circle cx="14" cy="-4" r="2" fill="#fffbcb"/></g></g>'
+}
+function industrial(lit){
+ const age=era()
+ let y=H*(portrait?.971:.948),q=Math.min(S,portrait?.8:1)
+ let steel='<path d="M0 '+y+'H'+W+'" stroke="#142833" stroke-width="8"/><path d="M0 '+y+'H'+W+'" stroke="#907a5b" stroke-width="10" stroke-dasharray="3 8"/><path d="M0 '+y+'H'+W+'" stroke="#9daba1" stroke-width="3"/>'
+ let freight=many(3,i=>at(-48-i*46,0,1,'<path fill="#253744" stroke="#1e2830" d="M0-17H42V-3H0Z"/><path fill="#aa5335" d="M1-16H41V-6H1Z"/><path stroke="#653627" d="M5-16v10m11-10v10m11-10v10m11-10v10"/><circle cx="7" cy="-3" r="4" fill="#101d27"/><circle cx="35" cy="-3" r="4" fill="#101d27"/>'))
+ let engineArt='<path d="M-4-23H18L27-9H39V-3H-4Z" fill="#de7046" stroke="#1a2833" stroke-width="2"/><path d="M12-20H17L22-12H12Z" fill="#ffdf83"/><circle cx="3" cy="-3" r="5" fill="#162631"/><circle cx="27" cy="-3" r="5" fill="#162631"/>'+glow(39,-9,18)
+ let time=performance.now()/1000
+ if(lit){
+  let t=age===2?10:15
+  steel+='<g class="freight" style="--end:'+Math.ceil(W+165)+'px;animation-duration:'+t+'s;animation-delay:-'+((time+4)%t)+'s">'+at(0,y-2,q,freight+engineArt)+'</g>'
+ }
+ let plantArt=''
+ if(age>=1){
+  plantArt=at(W*.25,y-4,q*(portrait?.54:1),'<path d="M-61 0V-42L-27-64V-42L3-64V-42L34-64V0Z" fill="#233844" stroke="#547077"/><rect x="-50" y="-87" width="10" height="49" fill="#834634"/>'+many(6,j=>'<rect x="'+(-53+j*14)+'" y="-29" width="8" height="13" fill="'+(lit?'#ffcb72':'#0b202a')+'"/>')+(lit?many(3,j=>'<circle class="plume" cy="-95" cx="-45" r="8" style="animation-delay:-'+j+'s" fill="#cadbd5"/>'):''))
+ }
+ if(age===2){
+  plantArt+=at(W*.74,y-6,q*(portrait?.52:1),'<path d="M-18 0L0-85L18 0M-12-25H12L-8-45H8L-12-25" fill="none" stroke="#99adb2" stroke-width="3"/><circle cy="-84" r="4" fill="#ff734b"/>'+(lit?'<path class="glint" d="M-10-93q-9 10 0 18m20 0q9-10 0-18m7-6q16 16 0 30m-34 0q-16-14 0-30" fill="none" stroke="#ffdf83" stroke-width="3"/>':''))
+ }
+ return '<g pointer-events="none">'+plantArt+steel+'</g>'
+}
 const opening=saved.index
 start(areas[opening]?opening:0,true)
 if(!past.length)atlas(false)

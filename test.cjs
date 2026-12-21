@@ -5,7 +5,9 @@ const assert = require('node:assert/strict')
 const html = fs.readFileSync(__dirname + '/index.html', 'utf8')
 const engine = html.slice(html.indexOf('const areas='), html.indexOf('function layout()'))
 const geography = html.slice(html.indexOf('const reports='),html.indexOf('function atlasArt('))
-vm.runInNewContext(engine + geography + '\n(' + check.toString() + ')()', {assert, console, saved:{}})
+const career = html.slice(html.indexOf('const ranks='),html.indexOf('function starShape('))
+const checked = vm.runInNewContext(engine + geography + career + '\n;(' + check.toString() + ')()', {assert, console, saved:{}})
+assert.equal(checked,24)
 
 function check() {
   assert.deepEqual(Array.from(goals.slice(0,12)).join(','), '1,2,2,4,4,4,2,5,4,5,6,8')
@@ -14,11 +16,18 @@ function check() {
   assert.equal(new Set(reports).size, areas.length)
   assert.equal(totals().total,85)
   assert.equal(totals().homes,0)
+  assert.equal(slogans.length, 6)
+  saved.records={0:1,4:2,8:1,12:3}
+  assert.equal(completed(0),1)
+  assert.equal(ranks[Math.floor(totals().done/4)],'Инженер участка')
+  saved.records={}
   for(let i=0;i<areas.length;i++){
     assert(cells[i].length && !cells[i].includes('NaN'))
     saved.records ??= {}
     saved.records[i]=goals[i]+1
     assert.equal(totals().done,i+1)
+    assert.equal(era(),Math.min(2,Math.floor((i+1)/8)))
+    assert.equal(completed(Math.floor(i/4)),i%4+1)
     assert.equal(totals().stars,i)
     saved.records[i]=goals[i]
     assert.equal(totals().stars,i+1)
@@ -63,4 +72,5 @@ function check() {
     }
   }
   console.log('OK:',areas.length,'districts,',routes.size,'routing tables')
+  return areas.length
 }
