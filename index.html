@@ -35,6 +35,24 @@ dialog::backdrop{background:#040e16bc;backdrop-filter:blur(4px)}dialog h2{font-s
 .town{cursor:pointer;outline:none}.town:hover rect,.town:focus-visible rect{stroke:#fff;stroke-width:2}.window{animation:none}.ignite .window{animation:on .8s ease-in}.ignite .rays{animation:shine 1.25s ease-out forwards;transform-box:fill-box;transform-origin:center}
 @keyframes shine{from{transform:scale(.45);opacity:1}to{transform:scale(1.65);opacity:0}}
 @media(prefers-reduced-motion:reduce){.flow,.glint,.window,.ignite .rays,.ignite .window{animation:none}.rays{display:none}}
+#modal.campaign{width:min(690px,96vw);padding:26px;max-height:94dvh;text-align:left}
+.campaign h2{font-size:clamp(21px,4vw,29px);letter-spacing:-.035em}
+.counter{color:#ffce74;font-size:14px;margin:9px 0 14px;display:flex;gap:20px}
+.chapters{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chapter{padding:14px;border:1px solid #44616a;background:linear-gradient(135deg,#234248,#162f39);border-radius:10px}
+.chapter:nth-child(n+4){background:linear-gradient(135deg,#33304b,#192e39);border-color:#635e7c}
+.chapter strong{font-size:16px;display:block}.chapter small{display:block;font-size:12px;letter-spacing:.04em;color:#c9dbdf;margin:4px 0 11px}
+.chapter .current{background:#70532b;color:#ffeab1}.chapter .grid{gap:5px}.chapter .grid button{font-size:14px;min-height:39px}
+.radio{display:flex;align-items:center;gap:9px;color:#d4e6e5;font-size:14px;margin:13px 0 0;cursor:pointer}
+.radio input{accent-color:#ffcf71;height:18px;width:18px}
+#menu{width:auto;gap:8px;padding:0 12px}#menu span{font-size:13px}
+.campaign .legend{font-size:13px;margin:14px 0 0}
+.chapter .grid .done{border-color:#a18655}
+#modal:not(.campaign) .counter{justify-content:center}
+@media(max-width:840px){#menu span{display:none}#menu{padding:0;width:36px}}
+@media(max-width:600px){#modal.campaign{padding:19px 14px}.chapters{grid-template-columns:1fr;gap:8px}.chapter{padding:10px}.chapter small{display:inline;margin-left:6px}.chapter strong{display:inline;font-size:14px}.chapter .grid{margin-top:8px}.counter{font-size:13px;gap:12px}.chapter .grid button{min-height:35px}.mission{max-width:98%;gap:6px}.mission span{padding-left:7px}}
+@media(max-height:540px){main{min-height:320px}}
+@media(max-width:600px){.campaign h2{font-size:clamp(16px,5.1vw,21px);padding-right:23px}.chapter small{font-size:11px}.mission{font-size:11px}.mission b{font-size:10px}}
 </style>
 <main>
 <header><div class="brand"><svg id="bolt" viewBox="0 0 54 60"><path fill="#e65639" d="M0 0H54V48L27 60 0 48Z"/><path fill="#fff1ce" d="M29 6H44L27 24H39L13 50 22 30H11Z"/></svg><div><h1>План ГОЭЛРО</h1><small>СВЕТ В КАЖДЫЙ ДОМ</small></div></div>
@@ -45,34 +63,121 @@ dialog::backdrop{background:#040e16bc;backdrop-filter:blur(4px)}dialog h2{font-s
 <script>
 const $=id=>document.getElementById(id),board=$('map'),modal=$('modal'),panel=$('panel')
 const icon=d=>'<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>'
-$('menu').innerHTML=icon('M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z')
+$('menu').innerHTML=icon('M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z')+'<span>Районы</span>'
 for(const [id,d] of Object.entries({undo:'M9 5 3 11l6 6 M4 11h10q7 0 7 8',reset:'M4 10a8 8 0 1 1 1.6 7 M4 4v6h6',hint:'M9 17c0-3-4-4-4-9a7 7 0 0 1 14 0c0 5-4 6-4 9z M10 20h4 M11 23h2'}))$(id).insertAdjacentHTML('afterbegin',icon(d))
 ;['M3 10l9-7 9 7v11H3z M10 21v-7h4v7','M4 18l5-6 5 3 6-10M14 5h6v6','M3 12l6 6 12-13'].forEach((p,i)=>document.querySelectorAll('.stat')[i].insertAdjacentHTML('afterbegin',icon(p)))
 let saved={}
 try{saved=JSON.parse(localStorage.getItem('goelro-v1'))||{}}catch{}
 const save=()=>{try{localStorage.setItem('goelro-v1',JSON.stringify(saved))}catch{}}
-let audio
+let audio,mixer
+function engine(){
+ if(!audio){
+  audio=new AudioContext()
+  mixer=audio.createGain();mixer.connect(audio.destination)
+ }
+ audio.resume()
+ return audio
+}
+function relay(){
+ if(saved.mute)return
+ try{
+  const a=engine(),len=Math.floor(a.sampleRate*.055),buffer=a.createBuffer(1,len,a.sampleRate),wave=buffer.getChannelData(0)
+  for(let i=0;i<len;i++)wave[i]=(Math.random()-.5)*.36*Math.exp(-7*i/len)
+  const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=[1250,850,1750][type];f.connect(mixer)
+  for(let delay of [0,.065]){
+   const click=a.createBufferSource();click.buffer=buffer;click.connect(f);click.start(a.currentTime+delay)
+  }
+ }catch{}
+}
+// Only a local Russian voice is allowed. Gameplay never depends on speech.
+const synth=window.speechSynthesis
+function localVoice(){return synth?.getVoices().find(v=>v.localService&&/^ru(-|_|$)/i.test(v.lang))}
+function dispatch(text){
+ if(saved.mute||!saved.voice||!synth)return
+ let voice=localVoice()
+ if(!voice)return
+ synth.cancel()
+ let line=new SpeechSynthesisUtterance(text)
+ line.lang='ru-RU';line.voice=voice;line.pitch=.88;line.rate=.98;line.volume=.8
+ synth.speak(line)
+}
 function tone(freq,delay=0){
  if(saved.mute)return
- try{audio??=new AudioContext();audio.resume()
+ try{engine()
  const a=audio,o=a.createOscillator(),g=a.createGain(),t=a.currentTime+delay
- o.frequency.value=freq;o.connect(g).connect(a.destination);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.095,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+.72);o.start(t);o.stop(t+.75)}catch{}
+ o.frequency.value=freq;o.connect(g).connect(mixer);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.075,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+.72);o.start(t);o.stop(t+.75)}catch{}
 }
 function speaker(){$('sound').innerHTML=icon('M3 9h4l5-4v14l-5-4H3z '+(saved.mute?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8 M19 5q7 7 0 14'));$('sound').title=saved.mute?'Включить звук':'Выключить звук';$('sound').setAttribute('aria-label',$('sound').title)}
-speaker();$('sound').onclick=()=>{saved.mute=!saved.mute;speaker();save();tone(660)}
+speaker();$('sound').onclick=()=>{saved.mute=!saved.mute;if(mixer)mixer.gain.value=saved.mute?0:1;if(saved.mute)synth?.cancel();speaker();save();tone(660)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){synth?.cancel();audio?.suspend()}else if(!saved.mute)audio?.resume()})
 
 
 const areas=[
  ['Речная долина','012','021'],['Сосновый бор','102','102'],['Устье','120','012'],['Перевал','201','120'],
  ['Угольный край','012','120','201'],['Северный тракт','102','201','210'],['Слобода','0123','1032'],['Степной район','1203','2031'],
  ['Озёрный край','2013','3102'],['Дальние дачи','0123','1320','3012'],['Большой округ','1023','3210','2031'],['Новый рассвет','2310','3102','1230']]
+areas.push(
+ ['Верховье','012','210'],['Крутые берега','201','102'],['Плотина','3012','1203'],['Водосброс','2103','3021','0213'],
+ ['Котельная','102','102'],['Две смены','120','210'],['Литейный цех','3012','2310'],['Промзона','1023','3210','2130'],
+ ['Диспетчерская','210','201'],['Полярная ночь','3021','1320'],['Резервный ввод','1203','3201','1032'],['Единая сеть','3210','2310','3102']
+)
 const villages=['Берёзки','Лесное','Заря','Мирное','Рябиновка','Ольховка','Восход','Маяк','Сосны','Дубки','Родники','Светлое']
 let index,type,n,columns,links,past,selected,guide,msg,won,timeout,drag,par,portrait,W,H,S,source,rows,ends,trace=null
 const identity=()=>Array.from({length:n},(_,i)=>i)
-function distance(a){let b=a.slice(),moves=0;for(let i=0;i<b.length;i++)if(b[i]!==i){let j=b.indexOf(i);[b[i],b[j]]=[b[j],b[i]];moves++}return moves}
-const cost=()=>links.reduce((sum,p)=>sum+distance(p),0)
-function nextMove(){
- for(let c=1;c<links.length;c++)for(let i=0;i<n;i++)if(links[c][i]!==i)return [c,i,links[c].indexOf(i)]
+const adjacent=i=>i>=12&&i<16||i>=20
+const paired=(i,c,last)=>i>=16&&c===last-1
+const legal=(i,a,b)=>a!==b&&(!adjacent(i)||Math.abs(a-b)===1)
+function change(list,c,a,b,together){
+ for(let j=c;j<=c+Number(together);j++){
+  let p=list[j];[p[a],p[b]]=[p[b],p[a]]
+ }
+}
+// Reverse breadth-first search. Only the last two banks can share a switch.
+// Each independent component has at most (4!)² = 576 states.
+const routes=new Map()
+const keyOf=group=>group.map(row=>row.join('')).join('/')
+function route(group,near){
+ const size=group[0].length,count=group.length,tag=[size,count,near].join(':')
+ if(!routes.has(tag)){
+  let root=group.map(()=>Array.from({length:size},(_,i)=>i)),queue=[root]
+  let table=new Map([[keyOf(root),{steps:0}]])
+  for(let cur of queue){
+   let steps=table.get(keyOf(cur)).steps+1
+   for(let c=0;c<count;c++)for(let a=0;a<size;a++)for(let b=a+1;b<size&&(!near||b===a+1);b++){
+    let next=cur.map(row=>row.slice())
+    change(next,c,a,b,c+1<count)
+    let key=keyOf(next)
+    if(table.has(key))continue
+    table.set(key,{steps,c,a,b});queue.push(next)
+   }
+  }
+  routes.set(tag,table)
+ }
+ return routes.get(tag).get(keyOf(group))
+}
+function plan(i,list){
+ let steps=0,hint
+ for(let c=1;c<list.length;){
+  let size=paired(i,c,list.length-1)?2:1
+  let step=route(list.slice(c,c+size),adjacent(i))
+  steps+=step.steps
+  if(!hint&&step.steps)hint=[c+step.c,step.a,step.b]
+  c+=size
+ }
+ return {steps,hint}
+}
+function initial(i){
+ const rows=areas[i].slice(1).map(s=>[...s].map(Number))
+ return [rows[0].map((_,j)=>j),...rows]
+}
+const goals=areas.map((_,i)=>plan(i,initial(i)).steps)
+const nextMove=()=>plan(index,links).hint
+const joint=c=>paired(index,c,columns)
+function rule(){
+ if(index>=20)return 'Только соседи. Ряд со знаком ⇉ переключает и последний ряд.'
+ if(index>=16)return 'Ряд со знаком ⇉ повторяет обмен в последнем ряду.'
+ if(index>=12)return 'Обмен разрешён только между соседними опорами одного ряда.'
+ return 'Меняй местами две опоры в одном '+(portrait?'горизонтальном ряду.':'вертикальном ряду.')
 }
 function grid(){
  let wires=[],faults=[],power=[identity().map(()=>true)]
@@ -102,7 +207,8 @@ function layout(){
  rows=links.map((_,c)=>identity().map(j=>point(c,j)))
  ends=identity().map(j=>{let [x,y]=point(columns,j);return portrait?[x,H*.875]:[W*.883,y]})
  board.setAttribute('viewBox','0 0 '+W+' '+H)
- terrain()
+ const stamp=[index,w,h,devicePixelRatio].join('/')
+ if(layout.stamp!==stamp){terrain();layout.stamp=stamp}
 }
 function terrain(){
  const canvas=$('land'),d=Math.min(2,devicePixelRatio)*board.clientWidth/W
@@ -239,8 +345,8 @@ function cable(a,b,on,fault=false){
 function prompt(){
  if(won)return 'Свет в каждом доме!<small>Нажми здесь, чтобы увидеть итог.</small>'
  if(msg)return msg
- if(selected)return 'Выбери вторую опору в этом же ряду.<small>Нажми на подсвеченную опору для обмена.</small>'
- return 'Распутай провода у красных крестиков.<small>Меняй местами две опоры в одном '+(portrait?'горизонтальном ряду.':'вертикальном ряду.')+'</small>'
+ if(selected)return 'Выбери вторую опору в этом же ряду.<small>'+(joint(selected[0])?'Та же пара в последнем ряду тоже поменяется местами.':'Нажми на подсвеченную опору для обмена.')+'</small>'
+ return (index>=20?'Соседние и связанные опоры':index>=16?'Связанные опоры':index>=12?'Соседние опоры':'Распутай провода у красных крестиков.')+'<small>'+rule()+'</small>'
 }
 function draw(previous){
  const {wires,faults,power,lit}=grid()
@@ -259,7 +365,8 @@ function draw(previous){
  }
  for(let c=0;c<=columns;c++)for(let j=0;j<n;j++){
  nodes+=tower(c,j,power[c][j])
- if(selected?.[0]===c&&selected[1]!==j)nodes+=at(...rows[c][j],S,'<circle pointer-events="none" r="40" stroke="#85e3ff" stroke-width="2.5" fill="none"/>')
+ if(joint(c))nodes+=at(...rows[c][j],S,'<g pointer-events="none"><rect x="-48" y="-41" width="29" height="25" rx="6" fill="#3e2867" stroke="#dfbcff"/><path d="M-43-33h17l-5-4m-12 12h17l-5-4" stroke="#f0dfff" fill="none" stroke-width="2.6"/></g>')
+ if(selected?.[0]===c&&legal(index,selected[1],j))nodes+=at(...rows[c][j],S,'<circle pointer-events="none" r="40" stroke="#85e3ff" stroke-width="2.5" fill="none"/>')
  }
  let seen=[]
  for(let p of faults){
@@ -267,38 +374,51 @@ function draw(previous){
  seen.push(p)
  hot+=at(...p,S,'<circle class="glint" r="20" fill="#ff533657"/><circle r="12" fill="#cc462f" stroke="#ffb084" stroke-width="1.8"/><path d="M-4-4L4 4M4-4L-4 4" stroke="#fff1d6" stroke-width="3" stroke-linecap="round"/>')
  }
- if(drag?.moving){let [x,y]=rows[drag.c][drag.j];hot+=`<path d="M${x} ${y}L${drag.xy.join(' ')}" stroke="#fff2a4" stroke-width="3" stroke-dasharray="6 4" pointer-events="none"/>`}
- board.innerHTML=defs+base+plant()+nodes+hot
+ board.innerHTML=defs+base+plant()+nodes+hot+'<g pointer-events="none"><path id="ghost" stroke="#edbaff" stroke-width="4" fill="none" stroke-dasharray="8 4"/><path id="rubber" stroke="#fff2a4" stroke-width="3" stroke-dasharray="6 4"/><circle id="target" r="0" fill="#86ffff33" stroke="#7effff" stroke-width="4"/></g>'
  $('number').textContent='Район '+String(index+1).padStart(2,'0')
  $('region').textContent=areas[index][0]
+ $('number').textContent+=' / '+areas.length
  $('lit').textContent=lit+' / '+n
  $('moves').textContent=past.length
  $('par').textContent=par
  $('undo').disabled=!past.length;$('hint').disabled=won
  $('help').innerHTML=prompt()
 }
-function start(i){
- clearTimeout(timeout);modal.close();index=i;type=Math.floor(i/4)
+function start(i,resume=false){
+ clearTimeout(timeout);modal.close();index=i;type=Math.floor(i/4)%3
  trace=null;let [title,...orders]=areas[i];n=orders[0].length;columns=orders.length
- links=[identity(),...orders.map(s=>[...s].map(Number))]
- par=cost();past=[];selected=drag=guide=msg=null;won=false
- saved.index=i;save();layout();draw()
+ links=initial(i)
+ par=goals[i];past=[];selected=drag=guide=msg=null;won=false
+ if(resume&&saved.session?.id===i&&Array.isArray(saved.session.swaps)){
+  for(let item of saved.session.swaps){
+   if(!Array.isArray(item)||item.length!==3||!item.every(Number.isInteger))break
+   let [c,a,b]=item
+   if(c<1||c>columns||Math.min(a,b)<0||Math.max(a,b)>=n||!legal(i,a,b))break
+   change(links,c,a,b,joint(c));past.push(item)
+  }
+  if(!plan(i,links).steps){links=initial(i);past=[]}
+ }
+ saved.index=i;checkpoint();layout();draw()
+ if(!resume)dispatch('На связи диспетчер. Район '+areas[i][0]+'. Приступайте к переключениям.')
 }
+function checkpoint(){saved.session=won?null:{id:index,swaps:past};save()}
 function move(c,a,b){
  if(!c||a===b||won)return
+ if(!legal(index,a,b)){msg='Эти опоры слишком далеко.<small>'+rule()+'</small>';selected=guide=null;draw();return}
  trace=null;let prior=grid(),before=prior.lit
- past.push(links.map(p=>p.slice()))
- let p=links[c];[p[a],p[b]]=[p[b],p[a]]
+ past.push([c,a,b]);change(links,c,a,b,joint(c))
  selected=drag=guide=msg=null
  let after=grid().lit
- tone(after>=before?370:220)
+ relay();tone(after>=before?370:220,.07)
  if(after>before){tone(554,.11);tone(740,.2)}
  if(after===n){
- won=true;saved.records??={};saved.records[index]=Math.min(saved.records[index]||Infinity,past.length);save()
+ won=true;saved.records??={};saved.records[index]=Math.min(saved.records[index]||Infinity,past.length)
  ;[440,554,659,880].forEach((v,i)=>tone(v,.32+.14*i));timeout=setTimeout(finish,1750)
  }else if(after>before)msg='Есть ток! Посёлков со светом — '+after+' из '+n+'.<small>Следи за линиями от станции до домов.</small>'
  else msg='Нажми на посёлок, чтобы проследить его линию.<small>Крестик перекрывает ток по обоим проводам.</small>'
- draw(prior.power.at(-1))
+ if(won)dispatch(past.length===par?'План выполнен. Все посёлки подключены.':'Район подключён. Свет в каждом доме.')
+ else if(after>before)dispatch('Есть напряжение. Подключено посёлков: '+after)
+ checkpoint();draw(prior.power.at(-1))
 }
 function inspect(j){
  trace=trace===j?null:j;selected=guide=msg=null
@@ -333,8 +453,17 @@ board.onpointermove=e=>{
  if(drag?.id!==e.pointerId)return
  let [x,y]=xy(e)
  if(!drag.moving&&Math.hypot(x-drag.from[0],y-drag.from[1])<9*S)return
- drag.moving=true;drag.xy=[x,y];selected=[drag.c,drag.j];guide=msg=null
- drag.target=rows[drag.c].findIndex(([u,v],j)=>j!==drag.j&&Math.hypot(u-x,v-y)<55*S);draw()
+ if(!drag.moving){
+  drag.moving=true;selected=[drag.c,drag.j];guide=msg=null;draw()
+ }
+ const {c,j}=drag,bank=rows[c]
+ const t=bank.findIndex(([u,v],k)=>legal(index,j,k)&&Math.hypot(u-x,v-y)<51*S)
+ $('rubber').setAttribute('d','M'+bank[j]+'L'+(t<0?[x,y]:bank[t]))
+ if(t===drag.target)return
+ drag.target=t
+ $('target').setAttribute('r',t<0?0:43*S)
+ if(t>=0){$('target').setAttribute('cx',bank[t][0]);$('target').setAttribute('cy',bank[t][1])}
+ $('ghost').setAttribute('d',t>=0&&joint(c)?'M'+rows[c+1][j]+'L'+rows[c+1][t]:'')
 }
 board.onpointerup=e=>{
  if(drag?.id!==e.pointerId)return
@@ -344,29 +473,62 @@ board.onpointerup=e=>{
 board.onpointercancel=()=>{drag=null;draw()}
 board.onkeydown=e=>{let el=e.target.closest('[data-c]');if(el&&['Enter',' '].includes(e.key)){e.preventDefault();let {c,j}=el.dataset;tap(+c,+j);board.querySelector('[data-c="'+c+'"][data-j="'+j+'"]').focus()}}
 board.addEventListener('keydown',e=>{if(!won&&e.target.dataset.town!=null&&['Enter',' '].includes(e.key)){e.preventDefault();let j=e.target.dataset.town;inspect(+j);board.querySelector('[data-town="'+j+'"]').focus()}})
-$('undo').onclick=()=>{if(!past.length)return;clearTimeout(timeout);links=past.pop();won=false;trace=selected=drag=msg=guide=null;draw();tone(247)}
-$('hint').onclick=()=>{if(won)return;guide=nextMove();trace=selected=drag=null;msg='Поменяй местами опоры ① и ②.<small>Нажми на них по очереди или перетащи одну на другую.</small>';draw();tone(440)}
+$('undo').onclick=()=>{if(!past.length)return;clearTimeout(timeout);let [c,a,b]=past.pop();change(links,c,a,b,joint(c));won=false;trace=selected=drag=msg=guide=null;checkpoint();draw();tone(247)}
+$('hint').onclick=()=>{if(won)return;guide=nextMove();trace=selected=drag=null;msg='Поменяй местами опоры ① и ②.<small>'+(joint(guide[0])?'Та же пара в последнем ряду поменяется автоматически.':'Нажми на них по очереди или перетащи одну на другую.')+'</small>';draw();tone(440)}
 $('reset').onclick=()=>start(index)
 $('help').onclick=()=>{if(won)finish()}
 $('close').onclick=()=>modal.close()
 $('menu').onclick=levels
-function levels(){
- panel.innerHTML='<h2>План ГОЭЛРО</h2><p>Электрифицировано районов: '+Object.keys(saved.records||{}).length+' из 12</p>'
- ;['I · Гидроэлектростанция','II · Теплоэлектроцентраль','III · Атомная электростанция'].forEach((name,k)=>{
- panel.insertAdjacentHTML('beforeend','<p>'+name+'</p><div class="grid"></div>')
- for(let j=0;j<4;j++){
- let i=k*4+j,b=document.createElement('button'),record=saved.records?.[i],goal=areas[i].slice(1).reduce((s,a)=>s+distance([...a].map(Number)),0)
- b.textContent=(record?(record<=goal?'★ ':'✓ '):'')+(i+1);b.title=areas[i][0];b.className=(record?'done ':'')+(i===index?'current':'');b.onclick=()=>start(i);panel.lastElementChild.appendChild(b)
- }})
- panel.insertAdjacentHTML('beforeend','<p style="font-size:13px">★ — план выполнен за минимум ходов<br>Все районы доступны сразу.</p>')
- if(!modal.open)modal.showModal()
+const chapters=['Речная долина','Угольный край','Озёрный край','Соседние опоры','Связанные опоры','Единая сеть']
+function progress(){
+ let done=0,stars=0
+ goals.forEach((g,i)=>{let best=saved.records?.[i];if(best){done++;if(best<=g)stars++}})
+ return '<div class="counter"><span>Районы　'+done+' / '+areas.length+'</span><span>★　'+stars+' / '+areas.length+'</span></div>'
 }
+function levels(){
+ modal.classList.add('campaign')
+ panel.innerHTML='<h2>План электрификации</h2>'+progress()+'<div class="chapters"></div><p class="legend">★ — за минимум ходов　 ✓ — есть свет<br>Выбирай любой район. При смене района текущие ходы сбросятся.</p><label class="radio"><input id="voice" type="checkbox"><span id="voicelabel"></span></label>'
+ chapters.forEach((name,k)=>{
+  let section=document.createElement('section')
+  section.className='chapter'
+  section.innerHTML='<strong>'+name+'</strong><small>'+['ГЭС','ТЭЦ','АЭС'][k%3]+' · '+(k<3?'Свободный обмен':k===3?'Только соседи':k===4?'Двойной обмен':'Оба правила')+'</small><div class="grid"></div>'
+  for(let i=k*4;i<k*4+4;i++){
+   let b=document.createElement('button'),record=saved.records?.[i]
+   b.textContent=(record?(record<=goals[i]?'★ ':'✓ '):'')+(i+1)
+   b.title=areas[i][0]+' · План: '+goals[i]+(record?' · Рекорд: '+record:'')
+   b.setAttribute('aria-label',(i+1)+' '+b.title)
+   b.className=(record?'done ':'')+(i===index?'current':'')
+   b.onclick=()=>i===index&&!won?modal.close():start(i)
+   section.lastElementChild.appendChild(b)
+  }
+  panel.querySelector('.chapters').appendChild(section)
+ })
+ refreshVoice()
+ $('voice').onchange=e=>{
+  saved.voice=e.target.checked
+  if(saved.voice){saved.mute=false;if(mixer)mixer.gain.value=1;speaker();dispatch('Диспетчер на связи. Линия готова.')}
+  else synth?.cancel()
+  save()
+ }
+ if(!modal.open)modal.showModal()
+ modal.scrollTop=0
+}
+function refreshVoice(){
+ if(!$('voice'))return
+ let voice=localVoice()
+ $('voice').disabled=!voice;$('voice').checked=!!(voice&&saved.voice)
+ $('voicelabel').textContent=voice?'Голос диспетчера · '+voice.name:'Голос диспетчера · нет локального русского голоса'
+}
+synth?.addEventListener('voiceschanged',refreshVoice)
 function finish(){
  if(!won||modal.open)return
+ modal.classList.remove('campaign')
  let end=index===areas.length-1
  panel.innerHTML='<div style="font-size:46px;color:#ffca66">'+(past.length===par?'★':'⚡')+'</div><h2>'+(past.length===par?'План выполнен!':'Есть свет!')+'</h2><p>'+areas[index][0]+' · Посёлки: '+n+' из '+n+'<br>Ходы: '+past.length+' · План: '+par+' · Рекорд: '+saved.records[index]+'</p><button class="primary" id="next">'+(end?'Все районы':'Следующий район →')+'</button><button style="margin-top:10px" id="again">Пройти ещё раз</button>'
+ $('next').insertAdjacentHTML('beforebegin',progress())
  $('next').onclick=()=>end?levels():start(index+1);$('again').onclick=()=>start(index);modal.showModal()
 }
-window.onresize=()=>{drag=null;layout();draw()}
-start(areas[saved.index]?saved.index:0)
+let resizeFrame
+window.onresize=()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{drag=null;layout();draw()})}
+start(areas[saved.index]?saved.index:0,true)
 </script></html>
