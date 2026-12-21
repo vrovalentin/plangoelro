@@ -53,6 +53,62 @@ dialog::backdrop{background:#040e16bc;backdrop-filter:blur(4px)}dialog h2{font-s
 @media(max-width:600px){#modal.campaign{padding:19px 14px}.chapters{grid-template-columns:1fr;gap:8px}.chapter{padding:10px}.chapter small{display:inline;margin-left:6px}.chapter strong{display:inline;font-size:14px}.chapter .grid{margin-top:8px}.counter{font-size:13px;gap:12px}.chapter .grid button{min-height:35px}.mission{max-width:98%;gap:6px}.mission span{padding-left:7px}}
 @media(max-height:540px){main{min-height:320px}}
 @media(max-width:600px){.campaign h2{font-size:clamp(16px,5.1vw,21px);padding-right:23px}.chapter small{font-size:11px}.mission{font-size:11px}.mission b{font-size:10px}}
+#modal.atlas{width:min(1120px,96vw);max-width:98vw;max-height:96dvh;padding:0;background:#102630;overflow:auto;border-color:#47616b;text-align:left}
+#modal.atlas #close{z-index:2;top:14px;right:13px;min-height:36px;width:36px;line-height:1}
+.atlasTop,.mapstats,.details,.switches,.atlasBottom,.keys{display:flex;align-items:center}
+.atlasTop,.details,.atlasBottom{justify-content:space-between;gap:16px}
+.atlasTop{padding:19px 62px 16px 26px;background:linear-gradient(100deg,#1c3943,#10242d)}
+.atlas h2{font-size:clamp(21px,2.1vw,32px);letter-spacing:-.035em}
+.kicker{font-size:11px;font-weight:700;color:#ffcf76;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
+.kicker i{font-style:normal;color:#ff7654;font-size:14px}
+.mapstats{gap:22px;white-space:nowrap}
+.mapstats b{display:block;font-size:20px;color:#ffda87;font-variant-numeric:tabular-nums}
+.mapstats small{color:#aec8c9;font-size:12px}
+#viewport{position:relative;background:#091d29;overflow:auto;scrollbar-width:thin;scrollbar-color:#456674 #0a2029;overscroll-behavior:contain}
+#country{display:block;width:100%;height:auto;max-height:56dvh;margin:auto;min-width:0}
+#viewport.big #country{width:145%;max-height:none;min-width:820px}
+#viewport.fit #country{width:100%;min-width:0}
+.report{color:#ffdb92;font-size:14px;line-height:1.35;margin-top:5px}
+.report b{font-size:10px;letter-spacing:.09em;border:1px solid #ae854b;border-radius:3px;padding:2px 5px;display:inline-block;margin-right:7px}
+@media(max-width:760px){.report{font-size:13px}}
+@media(max-height:510px){.atlasTop{padding:10px 53px 8px 15px;flex-direction:row}.atlasTop h2{font-size:17px}.mapstats{gap:12px}.mapstats b{font-size:15px}.mapstats small{font-size:10px}#country{max-height:none;min-width:720px}.details{padding:10px;flex-direction:row}.atlasBottom{padding:6px 12px}}
+#country text{pointer-events:none}
+.pin{cursor:pointer;outline:none}
+.pin .edge{fill:#112d39;stroke:#82a8aa;stroke-width:1.7}
+.pin text{fill:#dbe7dd;font-size:17px;font-weight:700}
+.pin.live .edge{fill:#ffc75c;stroke:#ffedaf}
+.pin.live text{fill:#382619}
+.pin .focusR{opacity:0;fill:none;stroke:#fff1c9;stroke-width:2.8}
+.pin:hover .focusR,.pin:focus-visible .focusR,.pin[aria-pressed=true] .focusR{opacity:1}
+.pin[aria-pressed=true] .edge{stroke:#fff4bc;stroke-width:2.8}
+.landname{font-size:12px;letter-spacing:4px;fill:#b8e1ec80;font-weight:600}
+.switches{gap:8px}.switches button{font-size:13px;padding:0 13px;min-height:36px}
+.atlasBottom{background:#0c212c;padding:10px 22px;border-top:1px solid #5a818643}
+.keys{gap:20px;flex-wrap:wrap;font-size:13px;color:#c4d6d2}
+.keys span:before{content:'○';color:#abc8c8;margin-right:6px}.keys span:nth-child(2):before{content:'●';color:#ffc050}.keys span:nth-child(3):before{content:'★';color:#ffd475}
+.details{padding:18px 24px;background:linear-gradient(115deg,#1b3740,#102732);border-top:1px solid #38545a}
+.details h3{margin:0;font-weight:700;font-size:23px}
+.details p{margin:5px 0 0;font-size:14px;line-height:1.4}
+.details .buttons{flex-shrink:0}
+.details .primary{min-width:175px;min-height:48px}
+#toMap{margin:12px 0 0;width:100%}
+#modal.atlas .mapPower{animation:charge 1.1s ease-out both}
+@keyframes charge{from{opacity:.04}to{opacity:1}}
+.sparkFront{stroke:#ffe083;fill:none;stroke-width:3;opacity:0;transform-box:fill-box;transform-origin:center;animation:ripple 1.6s ease-out}
+@keyframes ripple{0%{transform:scale(.6);opacity:1}100%{transform:scale(3.2);opacity:0}}
+@media(max-width:760px){
+ .atlasTop{flex-direction:column;align-items:stretch;padding:17px 16px 12px;gap:11px}
+ .atlas h2{font-size:clamp(17px,4.8vw,23px)}
+ .mapstats{justify-content:space-between;gap:6px}.mapstats b{font-size:17px}.mapstats small{font-size:11px}
+ .details{align-items:stretch;flex-direction:column;padding:13px 15px;gap:12px}.details h3{font-size:20px}.details p{font-size:13px}
+ .details .buttons button{flex:auto;min-height:43px;min-width:0;font-size:14px}
+ .atlasBottom{padding:8px 12px;gap:6px;flex-wrap:wrap}.keys{gap:9px;font-size:11px}.switches{gap:5px}.switches button{font-size:12px;padding:0 8px}
+ #country{min-width:735px;max-height:none}#viewport.fit #country{min-width:0}
+ #viewport{max-height:45dvh}
+ #modal.atlas #close{top:10px;right:5px}
+}
+@media(prefers-reduced-motion:reduce){#modal.atlas .mapPower,.sparkFront{animation:none}}
+
 </style>
 <main>
 <header><div class="brand"><svg id="bolt" viewBox="0 0 54 60"><path fill="#e65639" d="M0 0H54V48L27 60 0 48Z"/><path fill="#fff1ce" d="M29 6H44L27 24H39L13 50 22 30H11Z"/></svg><div><h1>План ГОЭЛРО</h1><small>СВЕТ В КАЖДЫЙ ДОМ</small></div></div>
@@ -63,7 +119,7 @@ dialog::backdrop{background:#040e16bc;backdrop-filter:blur(4px)}dialog h2{font-s
 <script>
 const $=id=>document.getElementById(id),board=$('map'),modal=$('modal'),panel=$('panel')
 const icon=d=>'<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>'
-$('menu').innerHTML=icon('M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z')+'<span>Районы</span>'
+$('menu').innerHTML=icon('M2 6L9 3L15 6L22 3V18L15 21L9 18L2 21ZM9 3V18M15 6V21')+'<span>Карта</span>'
 for(const [id,d] of Object.entries({undo:'M9 5 3 11l6 6 M4 11h10q7 0 7 8',reset:'M4 10a8 8 0 1 1 1.6 7 M4 4v6h6',hint:'M9 17c0-3-4-4-4-9a7 7 0 0 1 14 0c0 5-4 6-4 9z M10 20h4 M11 23h2'}))$(id).insertAdjacentHTML('afterbegin',icon(d))
 ;['M3 10l9-7 9 7v11H3z M10 21v-7h4v7','M4 18l5-6 5 3 6-10M14 5h6v6','M3 12l6 6 12-13'].forEach((p,i)=>document.querySelectorAll('.stat')[i].insertAdjacentHTML('afterbegin',icon(p)))
 let saved={}
@@ -416,7 +472,7 @@ function move(c,a,b){
  ;[440,554,659,880].forEach((v,i)=>tone(v,.32+.14*i));timeout=setTimeout(finish,1750)
  }else if(after>before)msg='Есть ток! Посёлков со светом — '+after+' из '+n+'.<small>Следи за линиями от станции до домов.</small>'
  else msg='Нажми на посёлок, чтобы проследить его линию.<small>Крестик перекрывает ток по обоим проводам.</small>'
- if(won)dispatch(past.length===par?'План выполнен. Все посёлки подключены.':'Район подключён. Свет в каждом доме.')
+ if(won)dispatch((past.length===par?'План выполнен. ':'Район подключён. ')+reports[index])
  else if(after>before)dispatch('Есть напряжение. Подключено посёлков: '+after)
  checkpoint();draw(prior.power.at(-1))
 }
@@ -478,7 +534,182 @@ $('hint').onclick=()=>{if(won)return;guide=nextMove();trace=selected=drag=null;m
 $('reset').onclick=()=>start(index)
 $('help').onclick=()=>{if(won)finish()}
 $('close').onclick=()=>modal.close()
-$('menu').onclick=levels
+$('menu').onclick=()=>atlas(won)
+// Illustrated campaign geography. Coordinates use the same west-to-east order as the districts.
+const reports=[
+ 'В Берёзках зажглись окна. На пристани включили первый фонарь.',
+ 'В лесничестве включили радиостанцию. Дальняя бригада вышла на связь.',
+ 'У входа в гавань замигал маяк. Ночной рейс встречают с берега.',
+ 'На перевале запустили подъёмник. Почта доберётся до горных сёл к утру.',
+ 'В шахте пошли вагонетки. Уголь поступает в котельную.',
+ 'На тракте открыли ночную мастерскую. Первый грузовик уже в пути.',
+ 'В слободе заработала пекарня. К рассвету испекут первую партию хлеба.',
+ 'Включены насосы. Вода пошла по оросительным каналам.',
+ 'На берегу озера запустили холодильную установку для улова.',
+ 'У платформы вспыхнули фонари. Из города прибыла вечерняя электричка.',
+ 'В районной больнице включили новый рентгеновский аппарат.',
+ 'В школе впервые идёт вечерний урок. Светло во всех классах.',
+ 'В верховьях реки включили связь с метеостанцией.',
+ 'На высоком берегу заработал канатный подъёмник.',
+ 'На плотине подняли затворы. Первый буксир вошёл в шлюз.',
+ 'В машинном зале запустили резервную турбину.',
+ 'Заработали циркуляционные насосы. Тепло идёт в жилые кварталы.',
+ 'Гудок зовёт вторую смену. В сборочном цехе включили конвейер.',
+ 'Литейщики запустили электропечь. Первая плавка началась.',
+ 'Из ворот завода вышел первый троллейбус местной сборки.',
+ 'На диспетчерском щите зажглись огни дальней линии.',
+ 'Среди полярной ночи в оранжерее наступил рассвет.',
+ 'Резервный ввод готов. На подстанции закончены испытания.',
+ 'С восточной подстанции пришёл сигнал. Линия принята в работу.'
+]
+const sites=[
+ [112,252],[166,184],[245,205],[200,270],
+ [154,334],[250,355],[305,282],[342,181],
+ [425,145],[401,236],[362,343],[464,374],
+ [496,279],[532,191],[590,122],[651,173],
+ [600,260],[557,351],[670,324],[714,232],
+ [760,132],[853,126],[826,220],[790,335]
+]
+const coast='M48 241L65 225 62 214 85 211 88 190 106 188 92 173 116 167 137 176 158 151 149 127 155 112 136 83 154 70 189 76 221 103 219 121 184 115 206 140 238 154 273 118 302 131 314 114 307 86 335 109 363 121 355 98 373 78 398 126 410 116 400 89 417 71 432 115 453 98 445 83 476 60 491 69 505 47 548 64 567 56 574 78 604 85 617 72 648 104 682 93 695 107 716 72 747 75 769 62 784 78 795 52 839 68 869 61 890 88 927 85 962 112 932 122 919 146 880 134 898 152 888 180 904 191 900 207 923 239 910 275 888 250 874 203 862 185 849 199 859 225 832 248 819 272 795 271 784 292 832 323 823 371 794 405 780 382 785 356 750 346 738 316 714 335 692 371 658 355 616 381 605 368 578 369 555 391 509 372 503 409 464 413 437 438 403 426 384 405 368 422 342 394 314 397 300 361 274 357 268 384 223 402 209 388 222 350 186 334 171 375 133 369 126 343 96 349 77 324 90 300 55 289 64 265Z'
+function cell(id){
+ const [x,y]=sites[id]
+ let points=[[0,0],[1000,0],[1000,480],[0,480]]
+ for(let [u,v] of sites){
+  if(u===x&&v===y)continue
+  const side=([a,b])=>(a-(x+u)/2)*(u-x)+(b-(y+v)/2)*(v-y)
+  let out=[]
+  points.forEach((p,k)=>{
+   const q=points[(k+1)%points.length],a=side(p),b=side(q)
+   if(a<=0)out.push(p)
+   if((a<=0)!==(b<=0))out.push(p.map((z,j)=>z+(q[j]-z)*a/(a-b)))
+  })
+  points=out
+ }
+ return points.map(p=>p.map(Math.round).join(',')).join(' ')
+}
+const cells=sites.map((_,i)=>cell(i))
+const served=i=>!!saved.records?.[i]
+const perfect=i=>served(i)&&saved.records[i]<=goals[i]
+function totals(){
+ let homes=0,total=0
+ areas.forEach((a,i)=>{total+=a[1].length;if(served(i))homes+=a[1].length})
+ return {homes,total,done:sites.filter((_,i)=>served(i)).length,stars:sites.filter((_,i)=>perfect(i)).length}
+}
+function atlasArt(flash){
+ let seed=1971,r=()=>((seed=seed*16807%2147483647)/2147483647)
+ let relief=''
+ for(let [x,y,w,h] of [[324,128,30,195],[382,360,132,60],[593,312,157,45],[680,135,114,119],[794,190,46,156],[114,304,69,41]]){
+  relief+=many(45,()=>at(Math.round(x+r()*w),Math.round(y+r()*h),(.36+r()*.88).toFixed(2),'<path d="M-12 5L0-11L12 5Z" fill="#18393b"/><path d="M-12 5L0-11L-2 3Z" fill="#679588"/><path d="M-5-4L0-11L5-4L0-6Z" fill="#9cbaa5"/>'))
+ }
+ const river='M230 151Q198 219 276 230T296 318L272 352 M364 128C441 209 326 220 390 267S471 296 450 370 M514 63C478 145 550 176 512 226S506 298 555 356 M651 81C700 151 602 171 623 221S581 289 611 335 M816 285Q775 265 761 303T658 295'
+ const lakes='M255 340q-23 30 3 67l24-3-12-19 7-12-12-13 3-20Z M605 343q26-8 41-42q-8 35-41 42 M431 352l22 2-17 3-26 9 3-7Z'
+ let power='',pins='',regions='',network=''
+ sites.forEach(([x,y],i)=>{
+  let live=served(i),best=perfect(i),fresh=flash===i,selected=i===index
+  regions+='<polygon points="'+cells[i]+'" class="'+(fresh?'mapPower':'')+'" stroke="#b8d9bd88" stroke-width="1.3" stroke-dasharray="4 3" fill="'+(live?'#e9ae42':i%2?'#789f91':'#255558')+'" fill-opacity="'+(live?.32:.09)+'"/>'
+  if(i){
+   let active=live&&served(i-1),path='M'+sites[i-1]+'L'+sites[i]
+   network+='<path d="'+path+'" stroke="#092733" stroke-width="6"/><path d="'+path+'" stroke="'+(active?'#ffd058':'#92b3b5')+'" stroke-width="2.4" stroke-dasharray="'+(active?'none':'6 4')+'"/>'
+   if(active)network+='<path d="'+path+'" class="flow" stroke="#fff9bd" stroke-width="3" stroke-dasharray="8 52"/>'
+  }
+  let cities=''
+  for(let j=0;j<areas[i][1].length;j++){
+   let angle=(j+.24)*2*Math.PI/areas[i][1].length+i*.72
+   let u=Math.round(32*Math.cos(angle)),v=Math.round(32*Math.sin(angle))
+   cities+=at(u,v,1,'<circle r="11" fill="url(#warm)"/><circle r="2.4" fill="#fff9bd"/>')
+  }
+  if(live)power+=at(x,y,1,'<g class="'+(fresh?'mapPower':'')+'"><circle r="66" fill="url(#warm)"/>'+cities+'</g>')
+  const name=areas[i][0]
+  pins+=`<g transform="translate(${x} ${y})" tabindex="0" role="button" data-site="${i}" class="pin ${live?'live':''}" aria-pressed="false" aria-label="${i+1}. ${name}, ${live?'свет есть':'нет света'}">
+  <title>${i+1}. ${name}</title>
+  <circle r="30" fill="transparent"/><circle class="focusR" r="24"/><circle class="edge" r="18"/>
+  <text text-anchor="middle" y="6">${i+1}</text>
+  ${best?'<circle cx="14" cy="-15" r="9" fill="#644220"/><path d="M14-23l2 5 6 1-5 4 2 5-5-3-5 3 2-5-5-4 6-1Z" fill="#ffe077"/>':''}
+  ${fresh?'<circle r="20" class="sparkFront"/>':''}
+  </g>`
+ })
+ return `<svg id="country" viewBox="0 0 1000 480" aria-label="Карта электрификации" role="group">
+ <defs>
+ <pattern id="mesh" width="50" height="40" patternUnits="userSpaceOnUse"><path d="M50 0H0V40" fill="none" stroke="#648c9a" opacity=".23"/><circle r="1.6" fill="#74949a" opacity=".6"/></pattern>
+ <radialGradient id="warm"><stop stop-color="#ffde70"/><stop offset=".4" stop-color="#ffb533" stop-opacity=".53"/><stop offset="1" stop-color="#ffb33a" stop-opacity="0"/></radialGradient>
+ <linearGradient id="earth" x2="0" y2="1"><stop stop-color="#4f7a74"/><stop offset=".55" stop-color="#305e57"/><stop offset="1" stop-color="#586e50"/></linearGradient>
+ <clipPath id="landform"><path d="${coast}"/></clipPath>
+ <pattern id="pines" width="59" height="39" patternUnits="userSpaceOnUse">${many(12,()=>at(Math.round(r()*59),Math.round(r()*39),.6,'<path d="M-3 3L0-5L3 3Z" fill="#102f34"/>'))}</pattern>
+ </defs>
+ <rect width="1000" height="480" fill="#0b222f"/><rect width="1000" height="480" fill="url(#mesh)"/>
+ <g stroke="#447585" stroke-linejoin="round" fill="none" opacity=".36">${[29,17,8].map(k=>'<path d="'+coast+'" stroke-width="'+k+'"/>').join('')}</g>
+ <path fill="#406960" stroke="#709890" stroke-width="1.5" d="M303 73l29-34 35-6-28 14-30 35z M548 37l18-20 14 9-9 16z M692 61l11-14 18 5-2 12z M851 277l12 37-6 32-11-48z"/>
+ <path d="${coast}" fill="url(#earth)" stroke="#92afa0" stroke-width="2"/>
+ <g clip-path="url(#landform)">
+ <rect width="1000" height="480" fill="url(#pines)" opacity=".36"/>
+ <g opacity=".8">${relief}</g>
+ <path d="${river}" fill="none" stroke="#123e4b" stroke-width="5"/><path d="${river}" fill="none" stroke="#4b8c9a" stroke-width="2"/>
+ ${regions}<path d="${lakes}" fill="#112e3a" stroke="#6aa1a3"/>
+ ${power}</g>
+ <g class="landname" text-anchor="middle"><text x="263" y="30">СЕВЕРНЫЙ ОКЕАН</text><text x="139" y="424">ЮЖНОЕ МОРЕ</text><text x="829" y="450">ТИХИЙ ОКЕАН</text></g>
+ <g transform="translate(61 82)" stroke="#9fc2c0" fill="none"><circle r="25"/><circle r="31" stroke-dasharray="1 5"/><path d="M-34 0H34M0-32V32"/><path d="M0-27L7 10L0 4L-7 10Z" fill="#f9b85f" stroke="none"/><text y="-38" text-anchor="middle" stroke="none" fill="#bed0cb" font-size="14">С</text></g>
+ ${network}${pins}</svg>`
+}
+function atlas(victory=false){
+ modal.className='atlas'
+ const {homes,total,done,stars}=totals()
+ const compact=matchMedia('(max-width:760px)').matches
+ let pending=areas.findIndex((_,i)=>!served(i))
+ let next=areas.findIndex((_,i)=>i>index&&!served(i))
+ if(next<0)next=pending
+ const title=victory?(done===areas.length?'Вся страна со светом!':past.length===par?'План выполнен!':'Есть свет!'):'План электрификации'
+ panel.innerHTML=`<div class="atlasTop"><div><div class="kicker"><i>★</i> План ГОЭЛРО　 /　${Math.round(homes*100/total)}% сети</div><h2>${title}</h2></div>
+ <div class="mapstats"><div><b>${done} / 24</b><small>Районы</small></div><div><b>${homes} / ${total}</b><small>Посёлки со светом</small></div><div><b>★ ${stars}</b><small>За минимум ходов</small></div></div></div>
+ <div id="viewport">${atlasArt(victory?index:null)}</div>
+ <div class="atlasBottom"><div class="keys"><span>Нет света</span><span>Подключён</span><span>По плану</span></div>
+ <div class="switches"><button id="zoom"></button><button id="list">Список и голос</button></div></div>
+ <div class="details"><div id="info" aria-live="polite"></div><div class="buttons" id="actions"></div></div>`
+ const viewport=$('viewport')
+ let chosen=index
+ function center(){
+  const pin=panel.querySelector('[data-site="'+chosen+'"]').getBoundingClientRect(),box=viewport.getBoundingClientRect()
+  viewport.scrollLeft+=pin.left+pin.width/2-box.left-box.width/2
+  viewport.scrollTop+=pin.top+pin.height/2-box.top-box.height/2
+ }
+ function select(i,reveal=false){
+  chosen=i
+  for(let node of panel.querySelectorAll('.pin'))node.setAttribute('aria-pressed',String(+node.dataset.site===i))
+  const a=areas[i],record=saved.records?.[i],result=victory&&i===index
+  const desc=i<12?'Свободный обмен':i<16?'Только соседи':i<20?'Связанные опоры':'Соседи и связанные опоры'
+  const status=result?'Ходы: '+past.length+'　·　План: '+par+'　·　Рекорд: '+record:desc+'　·　План: '+goals[i]+(record?'　·　Рекорд: '+record:'')
+  $('info').innerHTML='<div class="kicker">Район '+String(i+1).padStart(2,'0')+'　 /　'+['ГЭС','ТЭЦ','АЭС'][Math.floor(i/4)%3]+'　 /　'+(record?'Свет есть':'Ждёт подключения')+'</div><h3>'+a[0]+'</h3><p>'+status+'</p>'
+  if(record){
+   const news=document.createElement('div')
+   news.className='report'
+   news.innerHTML='<b>СВОДКА</b>'+reports[i]
+   $('info').appendChild(news)
+  }
+  const advance=result&&next>=0
+  const resume=i===index&&!won&&past.length
+  $('actions').innerHTML=(advance?'<button id="again">Повторить</button>':'')+'<button class="primary" id="next">'+(advance?'Дальше · № '+(next+1)+' →':resume?'Продолжить →':record?'Пройти заново':'Начать район →')+'</button>'
+  if(advance)$('again').onclick=()=>start(index)
+  $('next').onclick=()=>{
+   if(resume)modal.close()
+   else start(advance?next:i)
+  }
+  if(reveal)center()
+ }
+ for(let pin of panel.querySelectorAll('.pin')){
+  pin.onclick=()=>{select(+pin.dataset.site);tone(392)}
+  pin.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();select(+pin.dataset.site,true);$('next').focus()}}
+ }
+ function zoomLabel(){$('zoom').textContent=viewport.scrollWidth>viewport.clientWidth+3?'Вся карта':'Увеличить'}
+ $('zoom').onclick=()=>{
+  const fit=viewport.scrollWidth>viewport.clientWidth+3
+  viewport.className=fit?'fit':'big'
+  zoomLabel();center()
+ }
+ $('list').onclick=levels
+ if(!modal.open)modal.showModal()
+ modal.scrollTop=0
+ select(!victory&&!past.length&&served(index)&&next>=0?next:index,true);zoomLabel()
+ if(!compact&&victory)$('next').focus({preventScroll:true})
+}
 const chapters=['Речная долина','Угольный край','Озёрный край','Соседние опоры','Связанные опоры','Единая сеть']
 function progress(){
  let done=0,stars=0
@@ -486,7 +717,7 @@ function progress(){
  return '<div class="counter"><span>Районы　'+done+' / '+areas.length+'</span><span>★　'+stars+' / '+areas.length+'</span></div>'
 }
 function levels(){
- modal.classList.add('campaign')
+ modal.className='campaign'
  panel.innerHTML='<h2>План электрификации</h2>'+progress()+'<div class="chapters"></div><p class="legend">★ — за минимум ходов　 ✓ — есть свет<br>Выбирай любой район. При смене района текущие ходы сбросятся.</p><label class="radio"><input id="voice" type="checkbox"><span id="voicelabel"></span></label>'
  chapters.forEach((name,k)=>{
   let section=document.createElement('section')
@@ -503,6 +734,8 @@ function levels(){
   }
   panel.querySelector('.chapters').appendChild(section)
  })
+ panel.insertAdjacentHTML('beforeend','<button id="toMap">← На карту</button>')
+ $('toMap').onclick=()=>atlas(won)
  refreshVoice()
  $('voice').onchange=e=>{
   saved.voice=e.target.checked
@@ -522,13 +755,11 @@ function refreshVoice(){
 synth?.addEventListener('voiceschanged',refreshVoice)
 function finish(){
  if(!won||modal.open)return
- modal.classList.remove('campaign')
- let end=index===areas.length-1
- panel.innerHTML='<div style="font-size:46px;color:#ffca66">'+(past.length===par?'★':'⚡')+'</div><h2>'+(past.length===par?'План выполнен!':'Есть свет!')+'</h2><p>'+areas[index][0]+' · Посёлки: '+n+' из '+n+'<br>Ходы: '+past.length+' · План: '+par+' · Рекорд: '+saved.records[index]+'</p><button class="primary" id="next">'+(end?'Все районы':'Следующий район →')+'</button><button style="margin-top:10px" id="again">Пройти ещё раз</button>'
- $('next').insertAdjacentHTML('beforebegin',progress())
- $('next').onclick=()=>end?levels():start(index+1);$('again').onclick=()=>start(index);modal.showModal()
+ atlas(true)
 }
 let resizeFrame
 window.onresize=()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{drag=null;layout();draw()})}
-start(areas[saved.index]?saved.index:0,true)
+const opening=saved.index
+start(areas[opening]?opening:0,true)
+if(!past.length)atlas(false)
 </script></html>

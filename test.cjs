@@ -4,11 +4,26 @@ const vm = require('node:vm')
 const assert = require('node:assert/strict')
 const html = fs.readFileSync(__dirname + '/index.html', 'utf8')
 const engine = html.slice(html.indexOf('const areas='), html.indexOf('function layout()'))
-vm.runInNewContext(engine + '\n(' + check.toString() + ')()', {assert, console})
+const geography = html.slice(html.indexOf('const reports='),html.indexOf('function atlasArt('))
+vm.runInNewContext(engine + geography + '\n(' + check.toString() + ')()', {assert, console, saved:{}})
 
 function check() {
   assert.deepEqual(Array.from(goals.slice(0,12)).join(','), '1,2,2,4,4,4,2,5,4,5,6,8')
   assert.equal(areas.length, 24)
+  assert.equal(sites.length, areas.length)
+  assert.equal(new Set(reports).size, areas.length)
+  assert.equal(totals().total,85)
+  assert.equal(totals().homes,0)
+  for(let i=0;i<areas.length;i++){
+    assert(cells[i].length && !cells[i].includes('NaN'))
+    saved.records ??= {}
+    saved.records[i]=goals[i]+1
+    assert.equal(totals().done,i+1)
+    assert.equal(totals().stars,i)
+    saved.records[i]=goals[i]
+    assert.equal(totals().stars,i+1)
+  }
+  assert.equal(totals().homes,85)
   for (index = 0; index < areas.length; index++) {
     links = initial(index)
     columns = links.length - 1
