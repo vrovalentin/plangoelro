@@ -232,6 +232,18 @@ dialog::backdrop{background:#040e16bc;backdrop-filter:blur(4px)}dialog h2{font-s
 }
 @media(max-height:640px) and (orientation:portrait){.project footer{padding:3px 0;gap:4px}.project #help{font-size:12px;min-height:36px}.project header{padding-top:4px;padding-bottom:36px}}
 
+.web .pick{cursor:grab}.web .pick:active{cursor:grabbing}
+.web .brand small{text-transform:uppercase}
+#knots{position:absolute;right:14px;top:14px;background:#341e20eb;color:#ffb099;border:1px solid #e58a72aa;border-radius:7px;padding:7px 12px;font-size:15px;font-weight:700;pointer-events:none}
+#knots.clear{background:#153833;color:#91f3cd;border-color:#5aa78c}
+@media(max-width:680px){#knots{right:6px;top:7px;padding:5px 7px;font-size:12px}.web .mission{padding:5px 7px;top:7px;left:6px;max-width:68%}.web .mission span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.web .mission b{white-space:nowrap}}
+.web #frame{--bar:36px;background:#112931}
+.web #map,.web #land{top:var(--bar);height:calc(100% - var(--bar))}
+.web #frame .mission,.web #knots{top:0;height:var(--bar);transform:none;background:none;box-shadow:none;border:0;padding:0;display:flex;align-items:center}
+.web #frame .mission{left:14px}.web #knots{right:14px}
+.web #help{min-height:48px}
+@media(max-width:680px),(max-height:560px){.web #frame{--bar:28px}.web #frame .mission{left:8px}.web #knots{right:8px;font-size:12px}.web #help small{font-size:11px}}
+@media(max-height:560px){.web #help{min-height:0}}
 </style>
 <main>
 <header><div class="brand"><svg id="bolt" viewBox="0 0 54 60"><path fill="#e65639" d="M0 0H54V48L27 60 0 48Z"/><path fill="#fff1ce" d="M29 6H44L27 24H39L13 50 22 30H11Z"/></svg><div><h1>План ГОЭЛРО</h1><small>СВЕТ В КАЖДЫЙ ДОМ</small></div></div>
@@ -245,8 +257,8 @@ const icon=d=>'<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>'
 $('menu').innerHTML=icon('M2 6L9 3L15 6L22 3V18L15 21L9 18L2 21ZM9 3V18M15 6V21')+'<span>Карта</span>'
 for(const [id,d] of Object.entries({undo:'M9 5 3 11l6 6 M4 11h10q7 0 7 8',reset:'M4 10a8 8 0 1 1 1.6 7 M4 4v6h6',hint:'M9 17c0-3-4-4-4-9a7 7 0 0 1 14 0c0 5-4 6-4 9z M10 20h4 M11 23h2'}))$(id).insertAdjacentHTML('afterbegin',icon(d))
 ;['M3 10l9-7 9 7v11H3z M10 21v-7h4v7','M4 18l5-6 5 3 6-10M14 5h6v6','M3 12l6 6 12-13'].forEach((p,i)=>document.querySelectorAll('.stat')[i].insertAdjacentHTML('afterbegin',icon(p)))
-const project=location.hash!=='#classic'
-const saveKey=project?'goelro-construction-v1':'goelro-v1'
+const project=location.hash==='#routes',freeNet=!project&&location.hash!=='#classic'
+const saveKey=freeNet?'goelro-web-v1':project?'goelro-construction-v1':'goelro-v1'
 let saved={}
 try{saved=JSON.parse(localStorage.getItem(saveKey))||{}}catch{}
 const save=()=>{try{localStorage.setItem(saveKey,JSON.stringify(saved))}catch{}}
@@ -418,7 +430,7 @@ function terrain(){
  let path=portrait?[[0,H*.73],...road,[W,H*.78]]:[[W*.92,0],...road,[W*.87,H]]
  for(let a of [path,[source,[W*.35,H*.89],[W*.68,H*.94],path.at(-2)]]){
  stroke(a,'#172c32a0',10);stroke(a,'#9a926d99',7);stroke(a,'#d5c59a77',1,[6,6])}
- function river(t){let v=(t-(portrait?source[0]:source[1]))/W
+ function river(t){if(freeNet)return riverX(t,index);let v=(t-(portrait?source[0]:source[1]))/W
  return (portrait?source[1]:source[0])+Math.sin(v*14)*33+Math.sin(v*29)*14}
  let water=[]
  for(let t=-50;t<(portrait?W:H)+55;t+=2)water.push(portrait?[t,river(t)]:[river(t),t])
@@ -566,6 +578,7 @@ function draw(previous){
  $('help').innerHTML=prompt()
 }
 function start(i,resume=false){
+ if(freeNet)return webStart(i,resume)
  if(project)return routeStart(i,resume)
  clearTimeout(timeout);modal.close();index=i;type=Math.floor(i/4)%3
  trace=null;let [title,...orders]=areas[i];n=orders[0].length;columns=orders.length
@@ -720,7 +733,7 @@ function cell(id){
  return points.map(p=>p.map(Math.round).join(',')).join(' ')
 }
 const cells=sites.map((_,i)=>cell(i))
-const districtHomes=i=>project?surveys[i].pairs.length:areas[i][1].length
+const districtHomes=i=>freeNet?netHomeCount(i):project?surveys[i].pairs.length:areas[i][1].length
 const served=i=>!!saved.records?.[i]
 const perfect=i=>served(i)&&saved.records[i]<=goals[i]
 function totals(){
@@ -792,15 +805,16 @@ function atlas(victory=false,focusSite){
  let pending=areas.findIndex((_,i)=>!served(i))
  let next=areas.findIndex((_,i)=>i>index&&!served(i))
  if(next<0)next=pending
- const title=victory?(done===areas.length?'Вся страна со светом!':(project?spent:past.length)===par?'План выполнен!':'Есть свет!'):project?'Прокладка ЛЭП':'План электрификации'
+ const title=victory?(done===areas.length?'Вся страна со светом!':(project?spent:past.length)<=par?'План выполнен!':'Есть свет!'):project?'Прокладка ЛЭП':freeNet?'Распутать ЛЭП':'План электрификации'
  panel.innerHTML=`<div class="atlasTop"><div><div class="kicker"><i>★</i> ${eras[era()]}　 /　${Math.round(homes*100/total)}% сети</div><h2>${title}</h2></div>
- <div class="mapstats"><div><b>${done} / 24</b><small>Районы</small></div><div><b>${homes} / ${total}</b><small>Посёлки со светом</small></div><div><b>★ ${stars}</b><small>${project?'За экономию':'За минимум ходов'}</small></div></div></div>
+ <div class="mapstats"><div><b>${done} / 24</b><small>Районы</small></div><div><b>${homes} / ${total}</b><small>Посёлки со светом</small></div><div><b>★ ${stars}</b><small>${project?'За экономию':freeNet?'За план':'За минимум ходов'}</small></div></div></div>
  <div id="viewport">${atlasArt(victory?index:null)}</div>
  <div class="atlasBottom"><div class="keys"><span>Нет света</span><span>Подключён</span><span>По плану</span></div>
- <div class="switches"><button id="career">★ Личное дело</button><button id="tune" class="${saved.music&&!saved.mute?'playing':''}">♫ Радио</button><button id="modeButton">${project?"Классика":"Прокладка ЛЭП"}</button><button id="zoom"></button><button id="list">Список районов</button></div></div>
+ <div class="switches"><button id="career">★ Личное дело</button><button id="tune" class="${saved.music&&!saved.mute?'playing':''}">♫ Радио</button><button id="modeButton">${freeNet?"Прокладка ЛЭП":"Распутать ЛЭП"}</button><button id="extraMode">${freeNet||project?"Классика":"Прокладка ЛЭП"}</button><button id="zoom"></button><button id="list">Список районов</button></div></div>
  <div class="details"><div id="info" aria-live="polite"></div><div class="buttons" id="actions"></div></div>`
  const viewport=$('viewport')
  $('modeButton').onclick=switchMode
+ $('extraMode').onclick=()=>{location.hash=freeNet||project?'classic':'routes'}
  if(compact&&victory)viewport.className='fit'
  $('career').onclick=profile
  $('tune').onclick=receiver
@@ -814,7 +828,7 @@ function atlas(victory=false,focusSite){
   chosen=i
   for(let node of panel.querySelectorAll('.pin'))node.setAttribute('aria-pressed',String(+node.dataset.site===i))
   const a=areas[i],record=saved.records?.[i],result=victory&&i===index
-  const desc=project?routeChapters[Math.floor(i/4)]:i<12?'Свободный обмен':i<16?'Только соседи':i<20?'Связанные опоры':'Соседи и связанные опоры'
+  const desc=freeNet?netCount(i)+' опор · '+(1+Math.floor(i/6))+' закрепл.':project?routeChapters[Math.floor(i/4)]:i<12?'Свободный обмен':i<16?'Только соседи':i<20?'Связанные опоры':'Соседи и связанные опоры'
   const status=result&&past.length?(project?'Кабель: '+spent:'Ходы: '+past.length)+'　·　План: '+par+'　·　Рекорд: '+record:desc+'　·　План: '+goals[i]+(record?'　·　Рекорд: '+record:'')
   $('info').innerHTML='<div class="kicker">Район '+String(i+1).padStart(2,'0')+'　 /　'+['ГЭС','ТЭЦ','АЭС'][Math.floor(i/4)%3]+'　 /　'+(record?'Свет есть':'Ждёт подключения')+'</div><h3>'+a[0]+'</h3><p>'+status+'</p>'
   if(record){
@@ -861,7 +875,7 @@ function atlas(victory=false,focusSite){
  select(focusSite??(!victory&&!past.length&&served(index)&&next>=0?next:index),true);zoomLabel()
  if(!compact&&victory)$('next').focus({preventScroll:true})
 }
-const chapters=['Речная долина','Угольный край','Озёрный край','Соседние опоры','Связанные опоры','Единая сеть']
+const chapters=freeNet?['Речная долина','Угольный край','Две станции','Горные перевалы','Три станции','Единая сеть']:['Речная долина','Угольный край','Озёрный край','Соседние опоры','Связанные опоры','Единая сеть']
 function progress(){
  let done=0,stars=0
  goals.forEach((g,i)=>{let best=saved.records?.[i];if(best){done++;if(best<=g)stars++}})
@@ -869,11 +883,11 @@ function progress(){
 }
 function levels(){
  modal.className='campaign'
- panel.innerHTML='<h2>План электрификации</h2>'+progress()+'<div class="chapters"></div><p class="legend">★ — за минимум '+(project?'кабеля':'ходов')+'　 ✓ — есть свет<br>Выбирай любой район. При смене района текущие ходы сбросятся.</p><label class="radio"><input id="voice" type="checkbox"><span id="voicelabel"></span></label>'
+ panel.innerHTML='<h2>План электрификации</h2>'+progress()+'<div class="chapters"></div><p class="legend">★ — '+(freeNet?'за выполнение плана':project?'за минимум кабеля':'за минимум ходов')+'　 ✓ — есть свет<br>Выбирай любой район. При смене района текущие ходы сбросятся.</p><label class="radio"><input id="voice" type="checkbox"><span id="voicelabel"></span></label>'
  ;(project?routeChapters:chapters).forEach((name,k)=>{
   let section=document.createElement('section')
   section.className='chapter'
-  section.innerHTML='<strong>'+name+'</strong><small>'+['ГЭС','ТЭЦ','АЭС'][k%3]+' · '+(project?surveys[k*4].size+'×'+surveys[k*4].size:k<3?'Свободный обмен':k===3?'Только соседи':k===4?'Двойной обмен':'Оба правила')+'</small><div class="grid"></div>'
+  section.innerHTML='<strong>'+name+'</strong><small>'+['ГЭС','ТЭЦ','АЭС'][k%3]+' · '+(freeNet?netCount(k*4)+'–'+netCount(k*4+3)+' опор':project?surveys[k*4].size+'×'+surveys[k*4].size:k<3?'Свободный обмен':k===3?'Только соседи':k===4?'Двойной обмен':'Оба правила')+'</small><div class="grid"></div>'
   for(let i=k*4;i<k*4+4;i++){
    let b=document.createElement('button'),record=saved.records?.[i]
    b.textContent=(record?(record<=goals[i]?'★ ':'✓ '):'')+(i+1)
@@ -1368,11 +1382,302 @@ function installProject(){
  window.onresize=()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{endLine();routeLayout();renderRoutes()})}
 }
 function switchMode(){
- location.hash=project?'classic':'routes'
+ location.hash=freeNet?'routes':'web'
 }
-window.addEventListener('hashchange',()=>{if(project!==(location.hash!=='#classic'))location.reload()})
+window.addEventListener('hashchange',()=>location.reload())
+// Свободное распутывание. Координаты карты не зависят от ориентации экрана.
+const netCount=i=>20+Math.floor(i*10/23), netHomeCount=i=>3+Math.floor(i/8)
+const netPlan=i=>6+Math.floor(i*13/23)
+const netDistance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])
+const riverX=(y,i)=>310+58*Math.sin(y/111+i)+23*Math.sin(y/52-i)
+function onLand(p,net){
+ const [x,y]=p
+ return x>=165&&x<=1020&&y>=55&&y<=645&&Math.abs(x-riverX(y,net.id))>42&&
+  net.rocks.every(([a,b,r])=>Math.hypot((x-a)/1.18,y-b)>r)
+}
+function clearance(p,a,b){
+ const x=b[0]-a[0],y=b[1]-a[1]
+ const t=Math.max(0,Math.min(1,((p[0]-a[0])*x+(p[1]-a[1])*y)/(x*x+y*y)))
+ return Math.hypot(a[0]+t*x-p[0],a[1]+t*y-p[1])
+}
+function crossing([x,y],[u,v],[a,b],[c,d]){
+ const dx=u-x,dy=v-y,ex=c-a,ey=d-b,det=dx*ey-dy*ex
+ if(!det)return null
+ const t=((a-x)*ey-(b-y)*ex)/det,s=((a-x)*dy-(b-y)*dx)/det
+ return t>0&&t<1&&s>0&&s<1?[x+t*dx,y+t*dy]:null
+}
+function netState(net,p){
+ const bad=new Set(),faults=[],power=new Set(net.plants)
+ net.edges.forEach(([a,b],j)=>{
+  for(let k=0;k<j;k++){
+   const [c,d]=net.edges[k]
+   if(c===a||d===a||c===b||d===b)continue
+   const hit=crossing(p[a],p[b],p[c],p[d])
+   if(hit){bad.add(j);bad.add(k);faults.push([hit,j,k])}
+  }
+  p.forEach((q,k)=>{
+   if(k!==a&&k!==b&&clearance(q,p[a],p[b])<16){bad.add(j);faults.push([q,j,-1])}
+  })
+ })
+ for(const node of power)net.edges.forEach(([a,b],j)=>{
+  if(!bad.has(j)&&(a===node||b===node))power.add(a===node?b:a)
+ })
+ return {bad,faults,power,lit:net.homes.filter(h=>power.has(h)).length}
+}
+function makeNet(id){
+ let seed=[1242648795,1833675217,687922387,577319657,445026693,1307453698,54242320,1723632699,1146697131,2145322343,82658234,924783502,604866524,52842,378536370,2028027369,1625271930,53294,1756478641,798644415,1549266900,152586599,1235648280,536355919][id]
+ const rand=()=> (seed=seed*16807%2147483647)/2147483647
+ const count=netCount(id),nh=netHomeCount(id),ns=1+Math.floor(id/8),locks=1+Math.floor(id/6)
+ for(let trial=0;trial<100;trial++){
+  const rocks=[[480+rand()*340,125+rand()*420,69]]
+  if(id>=4)rocks.push([860+rand()*72,rocks[0][1]>330?150:535,64])
+  if(id>=14)rocks.push([485,rocks[0][1]>330?140:550,60])
+  let goal=[],plants=[],homes=[],edges=[]
+  const net={id,count,rocks,goal,plants,homes,edges,locks}
+  for(let j=0;j<3000&&goal.length<count;j++){
+   const q=[184+Math.floor(rand()*816),80+Math.floor(rand()*536)]
+   if(onLand(q,net)&&goal.every(p=>netDistance(p,q)>107-id*.85))goal.push(q)
+  }
+  if(goal.length<count)continue
+  for(let j=0;j<ns;j++)plants.push(goal.push([91,350+(j-(ns-1)/2)*212])-1)
+  for(let j=0;j<nh;j++)homes.push(goal.push([1110,98+j*504/(nh-1)])-1)
+  // Сначала остов, затем дополнительные пролёты между соседними опорами.
+  let pairs=[],group=goal.map((_,i)=>i),degree=goal.map(()=>0)
+  for(let a=0;a<count;a++)for(let b=a+1;b<goal.length;b++)
+   pairs.push([a,b,netDistance(goal[a],goal[b])*(1+rand()*.18)])
+  pairs.sort((a,b)=>a[2]-b[2])
+  for(let pass=0;pass<2;pass++){
+   for(const [a,b] of pairs){
+    if(edges.length>=goal.length+5+Math.floor(id*.6))break
+    if(!pass&&group[a]===group[b]||pass&&edges.some(([x,y])=>x===a&&y===b))continue
+    if(degree[a]>=4||degree[b]>=(b<count?4:plants.includes(b)?3:1))continue
+    if(goal.some((q,k)=>k!==a&&k!==b&&clearance(q,goal[a],goal[b])<35))continue
+    if(edges.some(([c,d])=>a!==c&&a!==d&&b!==c&&b!==d&&crossing(goal[a],goal[b],goal[c],goal[d])))continue
+    edges.push([a,b]);degree[a]++;degree[b]++
+    const old=group[b];group=group.map(g=>g===old?group[a]:g)
+   }
+   if(new Set(group).size!==1)break
+  }
+  if(new Set(group).size!==1||edges.length<goal.length+4)continue
+  // Оставляем все исходные позиции свободными для обратного решения.
+  let points=goal.slice(),moved=[]
+  for(let j=0;j<5000&&moved.length<netPlan(id);j++){
+   const a=locks+Math.floor(rand()*(count-locks))
+   if(moved.includes(a))continue
+   const q=[171+Math.floor(rand()*840),70+Math.floor(rand()*555)],r=netDistance(goal[a],q)
+   if(r<130||r>245+id*5||!onLand(q,net)||goal.some(p=>netDistance(p,q)<68)||points.some(p=>netDistance(p,q)<86))continue
+   moved.push(a);points[a]=q
+  }
+  if(moved.length!==netPlan(id))continue
+  const total=netState(net,points).faults.length
+  if(total<8+id*1.5||total>17+id*2.2)continue
+  return {...net,points,moved}
+ }
+ throw Error('Не удалось собрать район '+id)
+}
+let web,positions,webHint,webFrame
+const orient=([x,y])=>portrait?[y,x]:[x,y]
+function peakArt([x,y,r]){
+ const [u,v]=orient([x,y])
+ const peak=(a,b,s)=>at(a,b,s,`<path fill="#20383e" d="M-49 32L-4-51 5-52 52 32 19 40-22 39Z"/>
+ <path fill="#768889" d="M-46 30L0-50 9-9-9 1-15 22Z"/><path fill="#465d66" d="M0-50L49 30 28 23 18 34 9-9Z"/>
+ <path fill="#d6e3d8" d="M-21-14L0-50 22-13 6-22 0-14-6-25Z"/><path fill="#92b1b7" d="M0-50L22-13 6-22Z"/>`)
+ return at(u,v,r/69,`<ellipse rx="73" ry="48" cy="10" fill="#172e39" opacity=".44"/>`+peak(2,-9,1.08)+peak(-37,17,.73)+peak(37,23,.59))
+}
+function webLayout(){
+ portrait=board.clientHeight>board.clientWidth
+ W=portrait?700:1200;H=portrait?1200:700;S=.76
+ board.setAttribute('viewBox','0 0 '+W+' '+H)
+ board.setAttribute('preserveAspectRatio','none')
+ rows=[[],positions.slice(0,web.count).map(orient)]
+ ends=web.homes.map(j=>orient(positions[j]))
+ source=orient(positions[web.plants[0]]);type=Math.floor(index/4)%3
+ terrain()
+ let plants=web.plants.map((j,k)=>{
+  source=orient(positions[j]);type=(Math.floor(index/4)+k)%3
+  return plant()
+ }).join('')
+ board.innerHTML=defs+web.rocks.map(peakArt).join('')+'<g id="wires"></g>'+plants+
+  web.homes.map(j=>'<g id="house'+j+'"></g>').join('')+
+  rows[1].map((_,j)=>'<g id="pole'+j+'"></g>').join('')+'<g id="marks" pointer-events="none"></g>'
+ webDraw()
+}
+function webDraw(){
+ const p=positions.slice()
+ if(drag?.preview)p[drag.j]=drag.preview
+ const {power,bad,faults,lit}=netState(web,p),focus=selected?.[1]
+ const screen=p.map(orient)
+ rows=[screen,screen]
+ let lines='',active='',marks=''
+ web.edges.forEach(([a,b],k)=>{
+  const chosen=a===focus||b===focus,broken=bad.has(k),hot=power.has(a)&&!broken
+  const d='M'+screen[a].join(' ')+' L'+screen[b].join(' ')
+  const col=chosen?'#80fffb':broken?'#ff9381':hot?'#ffd367':'#bddeea'
+  const cable=`<path d="${d}" stroke="#102731" stroke-width="${chosen?10:6}"/><path d="${d}" stroke="${col}" stroke-width="${chosen?5:hot?3.5:2.5}"/>`
+  if(chosen)active+=cable
+  else lines+=cable
+ })
+ $('wires').innerHTML='<g opacity="'+(focus!=null?.56:1)+'">'+lines+'</g>'+active
+ web.homes.forEach((j,k)=>{
+  const el=$('house'+j),on=power.has(j)
+  if(el.dataset.on!==String(on)){el.dataset.on=on;el.innerHTML=town(k,on)}
+ })
+ for(let j=0;j<web.count;j++){
+  const el=$('pole'+j),fixed=j<web.locks,key=[...screen[j],power.has(j),focus===j].join()
+  if(el.dataset.key===key)continue
+  el.dataset.key=key
+  el.innerHTML=tower(fixed?0:1,j,power.has(j))+(fixed?at(...screen[j],1,'<g transform="translate(20 16)"><circle r="13" fill="#142c36" stroke="#ffe0a5"/><path d="M-4 0v-4a4 4 0 0 1 8 0v4" fill="none" stroke="#ffe0a5" stroke-width="2"/><rect x="-6" y="-2" width="12" height="9" rx="2" fill="#ffe0a5"/></g>'):'')
+ }
+ faults.forEach(([q,k,l])=>{
+  const related=focus==null||web.edges[k].includes(focus)||web.edges[l]?.includes(focus)||q===p[focus]
+  const [x,y]=orient(q)
+  marks+=at(x,y,related?(faults.length>25?.75:1):.44,l<0?
+   '<circle r="28" fill="none" stroke="#ff7358" stroke-width="4" stroke-dasharray="6 4"/>':
+   '<circle r="10" fill="#b13e30" stroke="#ffb48c" stroke-width="1.5"/><path d="M-4-4L4 4M4-4L-4 4" stroke="#fff0d2" stroke-width="2.6"/>')
+ })
+ if(webHint){
+  const [a,q]=webHint
+  marks+='<path d="M'+screen[a].join(' ')+' L'+orient(q).join(' ')+'" stroke="#89ffff" stroke-width="4" stroke-dasharray="8 6"/>'
+  marks+=at(...orient(q),1,'<circle r="30" fill="#30b9ae66" stroke="#85fffb" stroke-width="4"/><path d="M-10 0H10M0-10V10" stroke="#aff" stroke-width="4"/>')
+ }
+ if(drag?.error)marks+=at(...screen[drag.j],1,'<circle r="34" fill="#c5463433" stroke="#ff6c53" stroke-width="5"/>')
+ $('marks').innerHTML=marks
+ $('lit').textContent=lit+' / '+n
+ $('moves').textContent=past.length
+ $('par').textContent=par
+ $('undo').disabled=!past.length;$('hint').disabled=won
+ $('number').textContent='Район '+String(index+1).padStart(2,'0')
+ $('region').textContent=areas[index][0]
+ $('knots').textContent='Аварии · '+faults.length
+ $('knots').classList.toggle('clear',!faults.length)
+ $('help').innerHTML=won?'Есть свет! Все линии свободны.<small>Нажми для перехода к итогам.</small>':
+  (drag?.error||msg||(webHint?'Перенеси опору в бирюзовый круг.':focus!=null?'Выбери место для опоры.':'Перетаскивай вышки, чтобы распутать ЛЭП.'))+
+  '<small>'+(faults.some(f=>f[2]<0)?'Красный ободок — провод задевает чужую опору.':'Убери все пересечения. В реке и горах ставить вышки нельзя.')+'</small>'
+}
+function webError(j,q){
+ if(!onLand(q,web))return 'Поставь опору на свободной суше.'
+ if(positions.some((p,k)=>k!==j&&netDistance(q,p)<(k<web.count?63:80)))return 'Слишком близко к другому объекту.'
+ return ''
+}
+function webSave(){
+ saved.session=won?null:{id:index,history:past}
+ save()
+}
+function webStart(i,resume){
+ clearTimeout(timeout);cancelAnimationFrame(webFrame);modal.close()
+ saved.index=index=i;web=makeNet(i);positions=web.points.slice()
+ par=goals[i];n=web.homes.length;past=[];won=false;award=selected=guide=drag=webHint=msg=null
+ if(resume&&saved.session?.id===i&&Array.isArray(saved.session.history)){
+  for(const step of saved.session.history){
+   if(!Array.isArray(step))break
+   const [j,,q]=step
+   if(!Number.isInteger(j)||j<web.locks||j>=web.count||!Array.isArray(q)||q.length!==2||!q.every(Number.isFinite)||webError(j,q))break
+   past.push([j,positions[j],q]);positions[j]=q
+  }
+ }
+ webLayout();webSave()
+}
+function webMove(j,q){
+ drag=null;msg=webError(j,q)
+ if(msg||netDistance(q,positions[j])<2)return webDraw()
+ const before=netState(web,positions)
+ past.push([j,positions[j],q]);positions[j]=q;selected=webHint=null
+ const after=netState(web,positions)
+ relay();tone(after.faults.length<before.faults.length?440:260,.07)
+ if(!after.faults.length&&after.lit===n){
+  won=true;saved.records??={}
+  const fresh=!served(index),k=Math.floor(index/4)
+  saved.records[index]=Math.min(saved.records[index]||Infinity,past.length)
+  const done=totals().done
+  if(fresh)award={rank:done%4===0?ranks[done/4]:null,poster:completed(k)===4?k:null}
+  ;[440,554,659,880].forEach((v,i)=>tone(v,.3+.14*i))
+  dispatch('Все линии в порядке. Район электрифицирован.')
+  timeout=setTimeout(finish,1750)
+ }else if(after.lit>before.lit)tone(740,.2)
+ webSave();webDraw()
+}
+function webSuggest(){
+ if(won||drag)return
+ let best=Infinity
+ for(let j=web.locks;j<web.count;j++){
+  const q=web.goal[j]
+  if(!netDistance(positions[j],q)||webError(j,q))continue
+  const trial=positions.slice();trial[j]=q
+  const score=netState(web,trial).faults.length
+  if(score<best){best=score;webHint=[j,q]}
+ }
+ // Если игрок занял все целевые места, освобождаем одно через запасную площадку.
+ if(best===Infinity){
+  const j=positions.findIndex((p,k)=>k>=web.locks&&k<web.count&&netDistance(p,web.goal[k])>0)
+  outer:for(let x=180;x<=1010;x+=20)for(let y=80;y<=630;y+=20){
+   const q=[x,y]
+   if(!webError(j,q)&&web.goal.every(p=>netDistance(p,q)>=63)){webHint=[j,q];break outer}
+  }
+ }
+ if(webHint){selected=[1,webHint[0]];msg=null;webDraw();tone(440)}
+}
+function webPoint(e){
+ const r=board.getBoundingClientRect()
+ return orient([(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]).map(Math.round)
+}
+function webTarget(e){
+ const q=webPoint(e).map((v,i)=>v+drag.offset[i])
+ return webHint&&webHint[0]===drag.j&&netDistance(q,webHint[1])<30?webHint[1]:q
+}
+function installWeb(){
+ document.body.classList.add('web')
+ document.querySelector('.brand small').textContent='Распутать ЛЭП'
+ $('frame').insertAdjacentHTML('beforeend','<div id="knots"></div>')
+ window.onresize=()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{drag=null;webLayout()})}
+ board.onpointerdown=e=>{
+  if(won||drag||e.button!==0||!e.isPrimary)return
+  const q=webPoint(e),el=e.target.closest('[data-j]')
+  msg=null
+  let j=el?+el.dataset.j:positions.findIndex(p=>netDistance(q,p)<38)
+  if(webHint&&netDistance(q,webHint[1])<27)return webMove(webHint[0],webHint[1])
+  if(j>=0&&(j<web.locks||j>=web.count)){
+   msg='Эта точка закреплена.';webDraw();return
+  }
+  if(j<0){
+   if(selected)webMove(selected[1],webHint&&netDistance(q,webHint[1])<32?webHint[1]:q)
+   return
+  }
+  if(webHint?.[0]!==j)webHint=null
+  drag={id:e.pointerId,j,down:q,offset:positions[j].map((v,i)=>v-q[i]),again:selected?.[1]===j}
+  selected=[1,j];board.setPointerCapture(e.pointerId);webDraw()
+ }
+ board.onpointermove=e=>{
+  if(drag?.id!==e.pointerId||!drag.preview&&netDistance(webPoint(e),drag.down)<6)return
+  drag.preview=webTarget(e);drag.error=webError(drag.j,drag.preview)
+  cancelAnimationFrame(webFrame);webFrame=requestAnimationFrame(webDraw)
+ }
+ board.onpointerup=e=>{
+  if(drag?.id!==e.pointerId)return
+  if(drag.preview||netDistance(webPoint(e),drag.down)>=6)return webMove(drag.j,webTarget(e))
+  if(drag.again)selected=webHint=null
+  drag=null;webDraw()
+ }
+ board.onpointercancel=()=>{drag=null;webDraw()}
+ board.onkeydown=e=>{
+  const el=e.target.closest('.pick')
+  if(won||drag||!el)return
+  const j=+el.dataset.j,delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowDown:[0,1],ArrowUp:[0,-1]}[e.key]
+  if(!delta&&!['Enter',' ','Escape'].includes(e.key))return
+  e.preventDefault()
+  if(delta)webMove(j,orient(delta).map((d,k)=>positions[j][k]+d*(e.shiftKey?40:10)))
+  else {selected=e.key==='Escape'?null:[1,j];webHint=null;webDraw()}
+  $('pole'+j).firstElementChild.focus()
+ }
+ $('undo').onclick=()=>{
+  if(!past.length)return
+  clearTimeout(timeout);won=false;award=drag=selected=webHint=msg=null
+  const [j,p]=past.pop();positions[j]=p;webSave();webDraw();tone(247)
+ }
+ $('hint').onclick=webSuggest
+}
+if(freeNet){areas.forEach((_,i)=>goals[i]=netPlan(i));installWeb()}
 if(project){surveys.forEach((s,i)=>goals[i]=s.plan);installProject()}
 const opening=saved.index
 start(areas[opening]?opening:0,true)
-if(!project&&!past.length)atlas(false)
+if(!project&&!freeNet&&!past.length)atlas(false)
 </script></html>
