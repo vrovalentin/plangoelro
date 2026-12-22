@@ -234,8 +234,16 @@ dialog::backdrop{background:#040e16bc;backdrop-filter:blur(4px)}dialog h2{font-s
 
 .web .pick{cursor:grab}.web .pick:active{cursor:grabbing}
 .web .brand small{text-transform:uppercase}
-#knots{position:absolute;right:14px;top:14px;background:#341e20eb;color:#ffb099;border:1px solid #e58a72aa;border-radius:7px;padding:7px 12px;font-size:15px;font-weight:700;pointer-events:none}
-#knots.clear{background:#153833;color:#91f3cd;border-color:#5aa78c}
+#knots{position:absolute;right:14px;color:#ffb099;font-size:15px;font-weight:700}
+#knots button{min-height:0;height:100%;font:inherit;background:transparent;border:0;padding:0 7px}
+#knots button:hover{background:#ffffff16}
+#knots button:disabled{color:#91f3cd;opacity:1}
+#knots [hidden]{display:none}
+#stopFault{color:#d2e6eb;order:-1;min-width:34px}
+.web #frame.inspecting .mission{max-width:calc(100% - 182px)}
+.web .mission span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.web .mission b{white-space:nowrap}
+@media(max-width:480px){.web #frame.inspecting .mission span{display:none}}
 @media(max-width:680px){#knots{right:6px;top:7px;padding:5px 7px;font-size:12px}.web .mission{padding:5px 7px;top:7px;left:6px;max-width:68%}.web .mission span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.web .mission b{white-space:nowrap}}
 .web #frame{--bar:36px;background:#112931}
 .web #map,.web #land{top:var(--bar);height:calc(100% - var(--bar))}
@@ -1475,7 +1483,13 @@ function makeNet(id){
  }
  throw Error('Не удалось собрать район '+id)
 }
-let web,positions,webHint,webFrame
+let web,positions,webHint,webFrame,webFault=null
+function showFault(i){
+ if(won||drag)return
+ webFault=i
+ selected=webHint=msg=null
+ webDraw()
+}
 const orient=([x,y])=>portrait?[y,x]:[x,y]
 function peakArt([x,y,r]){
  const [u,v]=orient([x,y])
@@ -1506,32 +1520,46 @@ function webDraw(){
  const p=positions.slice()
  if(drag?.preview)p[drag.j]=drag.preview
  const {power,bad,faults,lit}=netState(web,p),focus=selected?.[1]
+ const fault=faults[webFault]
+ const involved=new Set()
+ if(fault){
+  const [q,k,l]=fault
+  for(const j of web.edges[k])involved.add(j)
+  if(l<0)involved.add(p.indexOf(q))
+  else for(const j of web.edges[l])involved.add(j)
+ }
  const screen=p.map(orient)
  rows=[screen,screen]
  let lines='',active='',marks=''
  web.edges.forEach(([a,b],k)=>{
-  const chosen=a===focus||b===focus,broken=bad.has(k),hot=power.has(a)&&!broken
+  const chosen=fault?k===fault[1]||k===fault[2]:a===focus||b===focus,broken=bad.has(k),hot=power.has(a)&&!broken
   const d='M'+screen[a].join(' ')+' L'+screen[b].join(' ')
-  const col=chosen?'#80fffb':broken?'#ff9381':hot?'#ffd367':'#bddeea'
+  const col=chosen?(fault&&k===fault[2]?'#ffcf65':'#80fffb'):broken?'#ff9381':hot?'#ffd367':'#bddeea'
   const cable=`<path d="${d}" stroke="#102731" stroke-width="${chosen?10:6}"/><path d="${d}" stroke="${col}" stroke-width="${chosen?5:hot?3.5:2.5}"/>`
   if(chosen)active+=cable
   else lines+=cable
  })
- $('wires').innerHTML='<g opacity="'+(focus!=null?.56:1)+'">'+lines+'</g>'+active
+ $('wires').innerHTML='<g opacity="'+(fault?.22:focus!=null?.56:1)+'">'+lines+'</g>'+active
  web.homes.forEach((j,k)=>{
   const el=$('house'+j),on=power.has(j)
   if(el.dataset.on!==String(on)){el.dataset.on=on;el.innerHTML=town(k,on)}
  })
  for(let j=0;j<web.count;j++){
   const el=$('pole'+j),fixed=j<web.locks,key=[...screen[j],power.has(j),focus===j].join()
+  el.style.opacity=fault&&!involved.has(j) ? .42 : 1
+  if(involved.has(j)&&!fixed){
+   const color=web.edges[fault[1]].includes(j)?'#80fffb':'#ffcf65'
+   marks+=at(...screen[j],1,'<circle r="33" fill="none" stroke="'+color+'" stroke-width="4"/>')
+  }
   if(el.dataset.key===key)continue
   el.dataset.key=key
   el.innerHTML=tower(fixed?0:1,j,power.has(j))+(fixed?at(...screen[j],1,'<g transform="translate(20 16)"><circle r="13" fill="#142c36" stroke="#ffe0a5"/><path d="M-4 0v-4a4 4 0 0 1 8 0v4" fill="none" stroke="#ffe0a5" stroke-width="2"/><rect x="-6" y="-2" width="12" height="9" rx="2" fill="#ffe0a5"/></g>'):'')
  }
- faults.forEach(([q,k,l])=>{
+ faults.forEach(([q,k,l],i)=>{
+  if(fault&&i!==webFault)return
   const related=focus==null||web.edges[k].includes(focus)||web.edges[l]?.includes(focus)||q===p[focus]
   const [x,y]=orient(q)
-  marks+=at(x,y,related?(faults.length>25?.75:1):.44,l<0?
+  marks+=at(x,y,fault?(l<0?.82:1.35):related?(faults.length>25?.75:1):.44,l<0?
    '<circle r="28" fill="none" stroke="#ff7358" stroke-width="4" stroke-dasharray="6 4"/>':
    '<circle r="10" fill="#b13e30" stroke="#ffb48c" stroke-width="1.5"/><path d="M-4-4L4 4M4-4L-4 4" stroke="#fff0d2" stroke-width="2.6"/>')
  })
@@ -1548,11 +1576,17 @@ function webDraw(){
  $('undo').disabled=!past.length;$('hint').disabled=won
  $('number').textContent='Район '+String(index+1).padStart(2,'0')
  $('region').textContent=areas[index][0]
- $('knots').textContent='Аварии · '+faults.length
- $('knots').classList.toggle('clear',!faults.length)
+ $('frame').classList.toggle('inspecting',!!fault)
+ $('stopFault').hidden=!fault
+ $('nextFault').disabled=!faults.length||!!drag
+ const delta=drag?.preview&&!drag.error?faults.length-drag.before:0
+ $('nextFault').textContent=fault?'Авария '+(webFault+1)+' / '+faults.length+' ›':
+  'Аварии · '+faults.length+(delta?' ('+(delta>0?'+':'')+delta+')':faults.length&&!drag?' ›':'')
  $('help').innerHTML=won?'Есть свет! Все линии свободны.<small>Нажми для перехода к итогам.</small>':
+  fault?(fault[2]<0?'Провод задевает опору в красном кольце.':'Две выделенные линии пересекаются.')+
+  '<small>Двигай опоры в цветных кругах. «›» покажет следующую аварию.</small>':
   (drag?.error||msg||(webHint?'Перенеси опору в бирюзовый круг.':focus!=null?'Выбери место для опоры.':'Перетаскивай вышки, чтобы распутать ЛЭП.'))+
-  '<small>'+(faults.some(f=>f[2]<0)?'Красный ободок — провод задевает чужую опору.':'Убери все пересечения. В реке и горах ставить вышки нельзя.')+'</small>'
+  '<small>'+(focus!=null?'Ставь вышки на суше, за пределами гор.':'Нажми «Аварии», чтобы рассмотреть провода по очереди.')+'</small>'
 }
 function webError(j,q){
  if(!onLand(q,web))return 'Поставь опору на свободной суше.'
@@ -1566,7 +1600,7 @@ function webSave(){
 function webStart(i,resume){
  clearTimeout(timeout);cancelAnimationFrame(webFrame);modal.close()
  saved.index=index=i;web=makeNet(i);positions=web.points.slice()
- par=goals[i];n=web.homes.length;past=[];won=false;award=selected=guide=drag=webHint=msg=null
+ par=goals[i];n=web.homes.length;past=[];won=false;award=selected=guide=drag=webHint=webFault=msg=null
  if(resume&&saved.session?.id===i&&Array.isArray(saved.session.history)){
   for(const step of saved.session.history){
    if(!Array.isArray(step))break
@@ -1578,6 +1612,7 @@ function webStart(i,resume){
  webLayout();webSave()
 }
 function webMove(j,q){
+ webFault=null
  drag=null;msg=webError(j,q)
  if(msg||netDistance(q,positions[j])<2)return webDraw()
  const before=netState(web,positions)
@@ -1598,6 +1633,7 @@ function webMove(j,q){
 }
 function webSuggest(){
  if(won||drag)return
+ webFault=null
  let best=Infinity
  for(let j=web.locks;j<web.count;j++){
   const q=web.goal[j]
@@ -1627,13 +1663,31 @@ function webTarget(e){
 function installWeb(){
  document.body.classList.add('web')
  document.querySelector('.brand small').textContent='Распутать ЛЭП'
- $('frame').insertAdjacentHTML('beforeend','<div id="knots"></div>')
+ $('frame').insertAdjacentHTML('beforeend','<div id="knots"><button id="nextFault" title="Показать следующую аварию"></button><button id="stopFault" aria-label="Закрыть просмотр аварии" hidden>✕</button></div>')
+ $('nextFault').onclick=()=>{
+  const count=netState(web,positions).faults.length
+  if(count)showFault(webFault===null?0:(webFault+1)%count)
+ }
+ $('stopFault').onclick=()=>showFault(null)
+ document.addEventListener('keydown',e=>{
+  if(!modal.open&&e.key==='Escape'&&webFault!==null)showFault(null)
+ })
  window.onresize=()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{drag=null;webLayout()})}
  board.onpointerdown=e=>{
   if(won||drag||e.button!==0||!e.isPrimary)return
   const q=webPoint(e),el=e.target.closest('[data-j]')
   msg=null
   let j=el?+el.dataset.j:positions.findIndex(p=>netDistance(q,p)<38)
+  if(j<0&&!selected){
+   if(webFault!==null)return showFault(null)
+   let nearest=null,radius=e.pointerType==='touch'?30:17
+   netState(web,positions).faults.forEach(([hit,,l],i)=>{
+    const d=netDistance(q,hit)
+    if(l>=0&&d<radius){nearest=i;radius=d}
+   })
+   if(nearest!==null)showFault(nearest)
+   return
+  }
   if(webHint&&netDistance(q,webHint[1])<27)return webMove(webHint[0],webHint[1])
   if(j>=0&&(j<web.locks||j>=web.count)){
    msg='Эта точка закреплена.';webDraw();return
@@ -1643,7 +1697,8 @@ function installWeb(){
    return
   }
   if(webHint?.[0]!==j)webHint=null
-  drag={id:e.pointerId,j,down:q,offset:positions[j].map((v,i)=>v-q[i]),again:selected?.[1]===j}
+  webFault=null
+  drag={id:e.pointerId,j,down:q,offset:positions[j].map((v,i)=>v-q[i]),again:selected?.[1]===j,before:netState(web,positions).faults.length}
   selected=[1,j];board.setPointerCapture(e.pointerId);webDraw()
  }
  board.onpointermove=e=>{
@@ -1663,6 +1718,7 @@ function installWeb(){
   if(won||drag||!el)return
   const j=+el.dataset.j,delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowDown:[0,1],ArrowUp:[0,-1]}[e.key]
   if(!delta&&!['Enter',' ','Escape'].includes(e.key))return
+  webFault=null
   e.preventDefault()
   if(delta)webMove(j,orient(delta).map((d,k)=>positions[j][k]+d*(e.shiftKey?40:10)))
   else {selected=e.key==='Escape'?null:[1,j];webHint=null;webDraw()}
@@ -1670,7 +1726,7 @@ function installWeb(){
  }
  $('undo').onclick=()=>{
   if(!past.length)return
-  clearTimeout(timeout);won=false;award=drag=selected=webHint=msg=null
+  clearTimeout(timeout);won=false;award=drag=selected=webHint=webFault=msg=null
   const [j,p]=past.pop();positions[j]=p;webSave();webDraw();tone(247)
  }
  $('hint').onclick=webSuggest
