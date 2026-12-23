@@ -252,6 +252,19 @@ dialog::backdrop{background:#040e16bc;backdrop-filter:blur(4px)}dialog h2{font-s
 .web #help{min-height:48px}
 @media(max-width:680px),(max-height:560px){.web #frame{--bar:28px}.web #frame .mission{left:8px}.web #knots{right:8px;font-size:12px}.web #help small{font-size:11px}}
 @media(max-height:560px){.web #help{min-height:0}}
+#liveSwitch{position:absolute;top:2px;left:50%;transform:translateX(-50%);min-height:0;height:calc(var(--bar) - 4px);white-space:nowrap;color:#96ffe0;font-size:13px;background:#173f40;border-color:#428578;padding:0 12px}
+.web #frame.danger{background:#652e29}
+.web #frame.danger .mission{color:#ffcebf}
+@media(max-width:820px){
+ .web #frame:has(#liveSwitch) .mission span{display:none}
+ #liveSwitch{font-size:11px;padding:0 5px;left:45%}
+ .web #frame.inspecting #liveSwitch{display:none}
+}
+@media(max-width:390px){
+ .web #frame:has(#liveSwitch) .mission b{font-size:9px}
+ #liveSwitch{left:42%;font-size:10px}
+ .web #frame:has(#liveSwitch) #knots{right:1px;font-size:11px}
+}
 </style>
 <main>
 <header><div class="brand"><svg id="bolt" viewBox="0 0 54 60"><path fill="#e65639" d="M0 0H54V48L27 60 0 48Z"/><path fill="#fff1ce" d="M29 6H44L27 24H39L13 50 22 30H11Z"/></svg><div><h1>План ГОЭЛРО</h1><small>СВЕТ В КАЖДЫЙ ДОМ</small></div></div>
@@ -267,7 +280,8 @@ for(const [id,d] of Object.entries({undo:'M9 5 3 11l6 6 M4 11h10q7 0 7 8',reset:
 ;['M3 10l9-7 9 7v11H3z M10 21v-7h4v7','M4 18l5-6 5 3 6-10M14 5h6v6','M3 12l6 6 12-13'].forEach((p,i)=>document.querySelectorAll('.stat')[i].insertAdjacentHTML('afterbegin',icon(p)))
 const project=location.hash==='#routes',freeNet=!project&&location.hash!=='#classic'
 const mixedNet=freeNet&&location.hash!=='#free'
-const saveKey=mixedNet?'goelro-mixed-v1':freeNet?'goelro-web-v1':project?'goelro-construction-v1':'goelro-v1'
+const liveMode=location.hash==='#live'
+const saveKey=liveMode?'goelro-live-v1':mixedNet?'goelro-mixed-v1':freeNet?'goelro-web-v1':project?'goelro-construction-v1':'goelro-v1'
 let saved={}
 try{saved=JSON.parse(localStorage.getItem(saveKey))||{}}catch{}
 const save=()=>{try{localStorage.setItem(saveKey,JSON.stringify(saved))}catch{}}
@@ -814,7 +828,7 @@ function atlas(victory=false,focusSite){
  let pending=areas.findIndex((_,i)=>!served(i))
  let next=areas.findIndex((_,i)=>i>index&&!served(i))
  if(next<0)next=pending
- const title=victory?(done===areas.length?'Вся страна со светом!':(project?spent:past.length)<=par?'План выполнен!':'Есть свет!'):project?'Прокладка ЛЭП':freeNet?'Распутать ЛЭП':'План электрификации'
+ const title=victory?(done===areas.length?'Вся страна со светом!':(project?spent:past.length)<=par?'План выполнен!':'Есть свет!'):project?'Прокладка ЛЭП':liveMode?'Под напряжением':freeNet?'Распутать ЛЭП':'План электрификации'
  panel.innerHTML=`<div class="atlasTop"><div><div class="kicker"><i>★</i> ${eras[era()]}　 /　${Math.round(homes*100/total)}% сети</div><h2>${title}</h2></div>
  <div class="mapstats"><div><b>${done} / 24</b><small>Районы</small></div><div><b>${homes} / ${total}</b><small>Посёлки со светом</small></div><div><b>★ ${stars}</b><small>${project?'За экономию':freeNet?'За план':'За минимум ходов'}</small></div></div></div>
  <div id="viewport">${atlasArt(victory?index:null)}</div>
@@ -838,7 +852,7 @@ function atlas(victory=false,focusSite){
   chosen=i
   for(let node of panel.querySelectorAll('.pin'))node.setAttribute('aria-pressed',String(+node.dataset.site===i))
   const a=areas[i],record=saved.records?.[i],result=victory&&i===index
-  const desc=freeNet?netCount(i)+' опор · '+(mixedNet?padSets[i].length+' для обмена':(1+Math.floor(i/6))+' закрепл.'):project?routeChapters[Math.floor(i/4)]:i<12?'Свободный обмен':i<16?'Только соседи':i<20?'Связанные опоры':'Соседи и связанные опоры'
+  const desc=liveMode?netCount(i)+' опор · защита посёлка':freeNet?netCount(i)+' опор · '+(mixedNet?padSets[i].length+' для обмена':(1+Math.floor(i/6))+' закрепл.'):project?routeChapters[Math.floor(i/4)]:i<12?'Свободный обмен':i<16?'Только соседи':i<20?'Связанные опоры':'Соседи и связанные опоры'
   const status=result&&past.length?(project?'Кабель: '+spent:'Ходы: '+past.length)+'　·　План: '+par+'　·　Рекорд: '+record:desc+'　·　План: '+goals[i]+(record?'　·　Рекорд: '+record:'')
   $('info').innerHTML='<div class="kicker">Район '+String(i+1).padStart(2,'0')+'　 /　'+['ГЭС','ТЭЦ','АЭС'][Math.floor(i/4)%3]+'　 /　'+(record?'Свет есть':'Ждёт подключения')+'</div><h3>'+a[0]+'</h3><p>'+status+'</p>'
   if(record){
@@ -1518,6 +1532,70 @@ function makeNet(id,mixed=true){
  }
  throw Error('Не удалось собрать район '+id)
 }
+// Начинаем с исправной сети. Ходы записаны в порядке создания аварий.
+// Два числа задают обмен, три — опору и координаты её переноса.
+const liveDistricts=[
+ [23,[12,18,4,8],[[12,18],[4,8],[11,751,374],[13,631,352],[7,495,129],[14,919,468],[1,376,271]]],
+ [22,[18,3,6,1],[[18,3],[6,1],[13,194,344],[16,649,359],[5,498,98],[4,330,362],[9,786,188]]],
+ [21,[12,14,18,9],[[12,14],[18,9],[4,336,399],[2,940,519],[15,342,256],[19,518,598],[7,846,443]]],
+ [23,[7,15,2,5],[[7,15],[2,5],[19,753,107],[1,607,313],[12,464,300],[14,890,274],[11,226,514],[9,450,397]]],
+ [23,[14,12,7,2],[[14,12],[7,2],[3,413,332],[11,969,579],[4,313,342],[13,350,91],[19,218,605],[8,375,255],[6,726,309]]],
+ [24,[10,1,19,14],[[10,1],[19,14],[21,429,90],[18,598,413],[8,193,195],[13,730,240],[9,471,266],[6,308,553]]],
+ [24,[5,6,2,16],[[5,6],[2,16],[20,268,364],[17,877,506],[4,682,84],[13,829,222],[11,415,224]]],
+ [25,[10,20,15,16],[[10,20],[15,16],[9,333,439],[4,629,486],[2,308,131],[12,631,358],[13,189,288]]],
+ [28,[22,17,16,19,14,11],[[22,17],[16,19],[14,11],[6,994,469],[3,876,205],[10,765,102],[2,350,389],[8,731,470],[18,644,110]]],
+ [28,[5,3,11,17,12,4],[[5,3],[11,17],[12,4],[13,1001,362],[9,330,354],[15,346,562],[8,626,153],[6,559,396],[22,803,413]]],
+ [26,[8,23,4,20,7,22],[[8,23],[4,20],[7,22],[10,393,419],[14,948,337],[16,670,454],[15,981,231],[19,579,173],[5,293,540]]],
+ [29,[22,16,9,7,10,19],[[22,16],[9,7],[10,19],[15,789,161],[14,293,275],[17,716,580],[20,606,604],[23,967,322]]],
+ [27,[9,16,6,23,19,8],[[9,16],[6,23],[19,8],[15,740,222],[21,229,73],[20,597,239],[18,514,394]]],
+ [30,[15,20,8,17,3,7],[[15,20],[8,17],[3,7],[21,744,285],[24,892,75],[4,849,454],[18,209,603]]],
+ [28,[3,23,14,22,21,9],[[3,23],[14,22],[21,9],[18,824,314],[19,363,527],[20,177,359],[17,993,455],[24,227,536],[10,873,506]]],
+ [28,[10,25,15,9,14,7],[[10,25],[15,9],[14,7],[22,619,475],[13,216,388],[21,961,478],[16,915,406],[18,515,610]]],
+ [29,[3,16,17,14,18,15],[[3,16],[17,14],[18,15],[4,578,89],[6,301,117],[20,810,79],[5,407,120],[19,673,89]]],
+ [30,[16,12,6,22,24,18],[[16,12],[6,22],[24,18],[15,853,599],[10,256,580],[9,182,416],[4,726,175],[13,691,594],[7,991,435],[25,904,267]]],
+ [31,[26,24,9,23,13,22],[[26,24],[9,23],[13,22],[15,603,499],[11,814,213],[19,499,346],[18,767,583],[14,854,391]]],
+ [34,[23,19,25,11,9,14],[[23,19],[25,11],[9,14],[16,899,323],[5,511,367],[20,740,82],[8,695,592],[7,411,184]]],
+ [34,[21,25,11,22,17,14],[[21,25],[11,22],[17,14],[19,587,177],[27,443,606],[5,686,374],[4,692,194],[15,428,294],[7,255,615],[24,547,500]]],
+ [32,[22,15,27,8,26,7],[[22,15],[27,8],[26,7],[23,368,192],[20,689,302],[17,970,231],[10,192,304],[12,839,345],[11,695,206]]],
+ [33,[15,6,17,16,8,27],[[15,6],[17,16],[8,27],[24,509,441],[12,986,614],[4,986,78],[7,303,620],[13,601,374],[9,988,347]]],
+ [34,[15,11,5,24,17,16],[[15,11],[5,24],[17,16],[29,981,593],[7,195,510],[20,293,478],[10,687,391],[12,865,363],[9,393,256],[14,476,209],[6,711,91]]]
+]
+function liveDistrict(i){
+ const net=makeNet(i)
+ const [guard,pads,steps]=liveDistricts[i],points=net.goal.slice()
+ for(const [j,x,y] of steps){
+  if(y==null)exchange(points,j,x)
+  else points[j]=[x,y]
+ }
+ return {...net,points,guard,pads,steps}
+}
+function supplyPath(net,bad){
+ const prev=new Map(),queue=new Set(net.plants)
+ for(const j of queue){
+  if(j===net.guard)break
+  net.edges.forEach(([a,b],k)=>{
+   if(bad.has(k)||a!==j&&b!==j)return
+   const other=j===a?b:a
+   if(queue.has(other))return
+   queue.add(other);prev.set(other,[j,k])
+  })
+ }
+ const path=new Set()
+ for(let j=net.guard;prev.has(j);){
+  const [parent,k]=prev.get(j)
+  path.add(k);j=parent
+ }
+ return path
+}
+function maintainsPower(net,p,j,q,swap){
+ const trial=p.slice()
+ if(swap==null)trial[j]=q
+ else exchange(trial,j,swap)
+ return netState(net,trial).power.has(net.guard)
+}
+function liveName(){
+ return villages[(index+web.homes.indexOf(web.guard))%villages.length]
+}
 let web,positions,webHint,webFrame,webFault=null
 function showFault(i){
  if(won||drag)return
@@ -1556,6 +1634,8 @@ function webDraw(){
  if(drag?.swap!=null)exchange(p,drag.j,drag.swap)
  else if(drag?.preview&&!web.pads.includes(drag.j))p[drag.j]=drag.preview
  const {power,bad,faults,lit}=netState(web,p),focus=selected?.[1]
+ const path=liveMode?supplyPath(web,bad):new Set()
+ const danger=liveMode&&!power.has(web.guard)
  const fault=faults[webFault]
  const involved=new Set()
  if(fault){
@@ -1570,14 +1650,21 @@ function webDraw(){
  web.edges.forEach(([a,b],k)=>{
   const chosen=fault?k===fault[1]||k===fault[2]:a===focus||b===focus||a===drag?.swap||b===drag?.swap,broken=bad.has(k),hot=power.has(a)&&!broken
   const d='M'+screen[a].join(' ')+' L'+screen[b].join(' ')
-  const col=chosen?(fault&&k===fault[2]?'#ffcf65':'#80fffb'):broken?'#ff9381':hot?'#ffd367':'#bddeea'
+  const col=path.has(k)&&!fault?'#60ffd1':chosen?(fault&&k===fault[2]?'#ffcf65':'#80fffb'):broken?'#ff9381':hot?'#ffd367':'#bddeea'
   const cable=`<path d="${d}" stroke="#102731" stroke-width="${chosen?10:6}"/><path d="${d}" stroke="${col}" stroke-width="${chosen?5:hot?3.5:2.5}"/>`
-  if(chosen)active+=cable
+  if(path.has(k)&&!fault)active+=`<path d="${d}" stroke="#0d493f" stroke-width="11"/>`+cable+`<path d="${d}" stroke="#afffe9" stroke-width="5" stroke-dasharray="9 8"/>`
+  else if(chosen)active+=cable
   else lines+=cable
  })
  $('wires').innerHTML='<g opacity="'+(fault?.22:focus!=null?.56:1)+'">'+lines+'</g>'+active
  web.homes.forEach((j,k)=>{
   const el=$('house'+j),on=power.has(j)
+  if(j===web.guard){
+   const color=on?'#6affd3':'#ff715e'
+   marks+=at(...screen[j],1,`<rect x="-49" y="-37" width="98" height="80" rx="15" stroke="${color}" stroke-width="3" fill="none"/>
+    <g transform="translate(0 -39)"><path d="M0-16L17-10V0Q16 12 0 20Q-16 12-17 0V-10Z" fill="#102933" stroke="${color}" stroke-width="3"/>
+    <path d="M-2-10H8L1-1H7L-6 12-2 3H-8Z" fill="${color}"/></g>`)
+  }
   if(el.dataset.on!==String(on)){el.dataset.on=on;el.innerHTML=town(k,on)}
  })
  for(let j=0;j<web.count;j++){
@@ -1623,6 +1710,8 @@ function webDraw(){
  $('undo').disabled=!past.length;$('hint').disabled=won
  $('number').textContent='Район '+String(index+1).padStart(2,'0')
  $('region').textContent=areas[index][0]
+ if(liveMode)$('region').textContent=(danger?'Отключение · ':'Под защитой · ')+liveName()
+ $('frame').classList.toggle('danger',danger)
  $('frame').classList.toggle('inspecting',!!fault)
  $('stopFault').hidden=!fault
  $('nextFault').disabled=!faults.length||!!drag
@@ -1633,15 +1722,21 @@ function webDraw(){
  const action=drag?.swap!=null?'Отпусти, чтобы поменять вышки местами.':
   swapping?(webHint?'Обменяй две отмеченные опоры ↔.':'Выбери вторую вышку со знаком ↔.'):
   webHint?'Перенеси опору в бирюзовый круг.':focus!=null?'Выбери место для опоры.':
+  liveMode?'Сохрани свет в посёлке «'+liveName()+'».':
   mixedNet?'Перемещай вышки и меняй местами пары ↔.':'Перетаскивай вышки, чтобы распутать ЛЭП.'
  $('help').innerHTML=won?'Есть свет! Все линии свободны.<small>Нажми для перехода к итогам.</small>':
   fault?(fault[2]<0?'Провод задевает опору в красном кольце.':'Две выделенные линии пересекаются.')+
   '<small>Двигай опоры в цветных кругах. «›» покажет следующую аварию.</small>':
   (drag?.error||msg||action)+
-  '<small>'+(swapping?'Провода следуют за вышкой. Обмен занимает один ход.':focus!=null?'Ставь вышки на суше, за пределами гор.':
+  '<small>'+(liveMode&&(focus==null||danger||msg)?'Бирюзовый путь можно менять. Щит должен гореть после хода.':swapping?'Провода следуют за вышкой. Обмен занимает один ход.':focus!=null?'Ставь вышки на суше, за пределами гор.':
    mixedNet?'Обычные — на свободную землю. Фиолетовые ↔ — друг на друга.':'Нажми «Аварии», чтобы рассмотреть провода по очереди.')+'</small>'
 }
 function webError(j,q,swap=null){
+ const error=placementError(j,q,swap)
+ if(error||!liveMode)return error
+ return maintainsPower(web,positions,j,q,swap)?'':'Без света останется «'+liveName()+'». Ход заблокирован.'
+}
+function placementError(j,q,swap){
  if(!Number.isInteger(j)||j<web.locks||j>=web.count)return 'Эта точка закреплена.'
  if(swap!=null)return web.pads.includes(j)&&web.pads.includes(swap)&&swap!==j?'':'Выбери две опоры со знаком ↔.'
  if(web.pads.includes(j))return 'Эту вышку можно только обменять с другой ↔.'
@@ -1655,7 +1750,7 @@ function webSave(){
 }
 function webStart(i,resume){
  clearTimeout(timeout);cancelAnimationFrame(webFrame);modal.close()
- saved.index=index=i;web=makeNet(i,mixedNet);positions=web.points.slice()
+ saved.index=index=i;web=liveMode?liveDistrict(i):makeNet(i,mixedNet);positions=web.points.slice()
  par=goals[i];n=web.homes.length;past=[];won=false;award=selected=guide=drag=webHint=webFault=msg=null
  if(resume&&saved.session?.id===i&&Array.isArray(saved.session.history)){
   for(const step of saved.session.history){
@@ -1694,7 +1789,19 @@ function webMove(j,q,swap=null){
 }
 function webSuggest(){
  if(won||drag)return
- webFault=null
+ webFault=webHint=msg=null
+ // На эталонном пути восстанавливаем нарушенные связи в безопасном порядке.
+ if(liveMode){
+  const state=web.goal.slice()
+  for(const [j,x,y] of web.steps){
+   if(y==null)exchange(state,j,x)
+   else state[j]=[x,y]
+   if(state.every((p,k)=>!netDistance(p,positions[k]))){
+    webHint=[j,web.goal[j],y==null?x:null]
+    selected=[1,j];webDraw();tone(440);return
+   }
+  }
+ }
  let best=Infinity
  for(let j=web.locks;j<web.count;j++){
   const q=web.goal[j]
@@ -1708,6 +1815,10 @@ function webSuggest(){
   if(score<best){best=score;webHint=[j,q,swap]}
  }
  // Если игрок занял все целевые места, освобождаем одно через запасную площадку.
+ if(best===Infinity&&liveMode){
+  selected=null;msg='Сначала отмени последний ход, чтобы вернуться к безопасному пути.'
+  webDraw();return
+ }
  if(best===Infinity){
   const j=positions.findIndex((p,k)=>k>=web.locks&&k<web.count&&netDistance(p,web.goal[k])>0)
   outer:for(let x=180;x<=1010;x+=20)for(let y=80;y<=630;y+=20){
@@ -1732,8 +1843,12 @@ function webTarget(e){
 }
 function installWeb(){
  document.body.classList.add('web')
- document.querySelector('.brand small').textContent=mixedNet?'Распутать ЛЭП · обмен':'Свободные опоры'
+ document.querySelector('.brand small').textContent=liveMode?'Под напряжением':mixedNet?'Распутать ЛЭП · обмен':'Свободные опоры'
  $('frame').insertAdjacentHTML('beforeend','<div id="knots"><button id="nextFault" title="Показать следующую аварию"></button><button id="stopFault" aria-label="Закрыть просмотр аварии" hidden>✕</button></div>')
+ if(mixedNet){
+  $('frame').insertAdjacentHTML('beforeend','<button id="liveSwitch">'+(liveMode?'В обычный режим':'⚡ Под напряжением')+'</button>')
+  $('liveSwitch').onclick=()=>{location.hash=liveMode?'web':'live'}
+ }
  $('nextFault').onclick=()=>{
   const count=netState(web,positions).faults.length
   if(count)showFault(webFault===null?0:(webFault+1)%count)
@@ -1806,7 +1921,7 @@ function installWeb(){
  }
  $('hint').onclick=webSuggest
 }
-if(freeNet){areas.forEach((_,i)=>goals[i]=netPlan(i)+(mixedNet?swapPlan(i):0));installWeb()}
+if(freeNet){areas.forEach((_,i)=>goals[i]=liveMode?liveDistricts[i][2].length:netPlan(i)+(mixedNet?swapPlan(i):0));installWeb()}
 if(project){surveys.forEach((s,i)=>goals[i]=s.plan);installProject()}
 const opening=saved.index
 start(areas[opening]?opening:0,true)

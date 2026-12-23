@@ -44,6 +44,34 @@ function check(){
   const {power,faults}=netState(net,p)
   assert.equal(faults.length,0)
   assert.equal(power.size,p.length)
+  const live=liveDistrict(i),v=live.points.slice()
+  const initial=netState(live,v)
+  assert(initial.power.has(live.guard))
+  assert(supplyPath(live,initial.bad).size>0)
+  // Хотя бы один ход сокращает число аварий, но отключает посёлок.
+  assert(live.steps.some(([j,x,y])=>{
+   const trial=v.slice()
+   if(y==null)exchange(trial,j,x)
+   else trial[j]=live.goal[j]
+   const s=netState(live,trial)
+   return s.faults.length<initial.faults.length&&!s.power.has(live.guard)
+  }), 'Порядок ходов в районе '+(i+1))
+  const affected=initial.faults.map(([q,k,l])=>
+   [...live.edges[k],...(l<0?[v.indexOf(q)]:live.edges[l])].filter(j=>j>=locks&&j<count))
+  for(const pad of [true,false])assert(affected.some(g=>g.length&&g.every(j=>live.pads.includes(j)===pad)))
+  for(const [j,x,y] of live.steps.slice().reverse()){
+   assert(j>=locks&&j<count)
+   assert(maintainsPower(live,v,j,live.goal[j],y==null?x:null))
+   if(y==null){
+    assert(live.pads.includes(j)&&live.pads.includes(x)&&x>=locks&&x<count)
+    exchange(v,j,x)
+   }else{
+    assert(!live.pads.includes(j)&&onLand(v[j],live))
+    assert(v.every((q,k)=>j===k||netDistance(live.goal[j],q)>=(k<count?63:80)))
+    v[j]=live.goal[j]
+   }
+  }
+  assert.deepEqual(v,live.goal)
  }
- console.log('Проверены 24 района. Аварии на старте:',counts.join(', '))
+ console.log('Проверены 24 района с защитой посёлка и 24 обычных. Аварии обычного режима:',counts.join(', '))
 }
