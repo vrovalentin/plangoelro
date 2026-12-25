@@ -20,6 +20,13 @@ function check(){
  for(let i=0;i<24;i++){
   const original=makeNet(i,false),net=makeNet(i),p=net.points.slice()
   const {pads,edges,locks,count}=net
+  assert.equal(net.homes.length,5+Math.floor(i/8))
+  assert.equal(net.homes.length,netHomeCount(i))
+  for(const [side,j] of net.homes.slice(-2).entries()){
+   assert(side===0?net.goal[j][1]<0:net.goal[j][1]>700)
+   assert.equal(edges.filter(e=>e.includes(j)).length,1)
+   assert.deepEqual(p[j],net.goal[j])
+  }
   assert.equal(new Set(pads).size,pads.length)
   assert(pads.every(j=>j>=locks&&j<count&&!net.moved.includes(j)))
   // У каждой партии есть две независимые аварии. Для одной все
@@ -72,6 +79,7 @@ function check(){
    }
   }
   assert.deepEqual(v,live.goal)
+  assert.equal(netState(live,v).lit,netHomeCount(i))
  }
  console.log('Проверены 24 района с защитой посёлка и 24 обычных. Аварии обычного режима:',counts.join(', '))
 }

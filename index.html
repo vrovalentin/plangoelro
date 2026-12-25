@@ -449,11 +449,11 @@ function terrain(){
  let x=rand()*W,y=rand()*H
  for(let k=0;k<4;k++){let p=[];for(let a=0;a<=6.4;a+=.08){let r=22+k*9+4*Math.sin(a*3)+3*Math.cos(a*5);p.push([x+r*1.7*Math.cos(a),y+r*Math.sin(a)])}stroke(p,'#c7e9c306',1)}
  }
- let road=ends.map(([x,y])=>portrait?[x,y-30*S]:[x-58*S,y+12*S])
+ let road=(freeNet?ends.slice(0,-2):ends).map(([x,y])=>portrait?[x,y-30*S]:[x-58*S,y+12*S])
  let path=portrait?[[0,H*.73],...road,[W,H*.78]]:[[W*.92,0],...road,[W*.87,H]]
  for(let a of [path,[source,[W*.35,H*.89],[W*.68,H*.94],path.at(-2)]]){
  stroke(a,'#172c32a0',10);stroke(a,'#9a926d99',7);stroke(a,'#d5c59a77',1,[6,6])}
- function river(t){if(freeNet)return riverX(t,index);let v=(t-(portrait?source[0]:source[1]))/W
+ function river(t){if(freeNet)return riverX(t-borderSpace,index);let v=(t-(portrait?source[0]:source[1]))/W
  return (portrait?source[1]:source[0])+Math.sin(v*14)*33+Math.sin(v*29)*14}
  let water=[]
  for(let t=-50;t<(portrait?W:H)+55;t+=2)water.push(portrait?[t,river(t)]:[river(t),t])
@@ -1410,7 +1410,7 @@ function switchMode(){
 }
 window.addEventListener('hashchange',()=>location.reload())
 // Свободное распутывание. Координаты карты не зависят от ориентации экрана.
-const netCount=i=>20+Math.floor(i*10/23), netHomeCount=i=>3+Math.floor(i/8)
+const netCount=i=>20+Math.floor(i*10/23), netHomeCount=i=>5+Math.floor(i/8)
 const netPlan=i=>6+Math.floor(i*13/23)
 const netDistance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])
 const riverX=(y,i)=>310+58*Math.sin(y/111+i)+23*Math.sin(y/52-i)
@@ -1479,10 +1479,37 @@ const swapPlan=i=>1+Math.floor(i/8)
 function exchange(p,a,b){
  const old=p[a];p[a]=p[b];p[b]=old
 }
+// Краевые посёлки добавляются после генерации, чтобы сохранить прежние номера узлов.
+const outskirts=[
+ [[545,11],[795,13]],
+ [[870,9],[595,3]],
+ [[495,16],[620,4]],
+ [[570,15],[620,0]],
+ [[470,7],[745,18]],
+ [[570,13],[595,9]],
+ [[670,5],[570,9]],
+ [[595,18],[770,6]],
+ [[795,8],[645,16]],
+ [[570,12],[545,7]],
+ [[645,18],[720,23]],
+ [[645,1],[720,2]],
+ [[745,10],[595,9]],
+ [[670,17],[645,10]],
+ [[695,18],[520,12]],
+ [[645,15],[595,24]],
+ [[645,4],[570,13]],
+ [[795,21],[670,20]],
+ [[670,4],[895,22]],
+ [[745,9],[695,10]],
+ [[645,9],[670,21]],
+ [[645,4],[645,8]],
+ [[920,23],[570,7]],
+ [[670,21],[770,24]]
+]
 function makeNet(id,mixed=true){
  let seed=[1242648795,1833675217,687922387,577319657,445026693,1307453698,54242320,1723632699,1146697131,2145322343,82658234,924783502,604866524,52842,378536370,2028027369,1625271930,53294,1756478641,798644415,1549266900,152586599,1235648280,536355919][id]
  const rand=()=> (seed=seed*16807%2147483647)/2147483647
- const count=netCount(id),nh=netHomeCount(id),ns=1+Math.floor(id/8),locks=1+Math.floor(id/6)
+ const count=netCount(id),nh=netHomeCount(id)-2,ns=1+Math.floor(id/8),locks=1+Math.floor(id/6)
  for(let trial=0;trial<100;trial++){
   const rocks=[[480+rand()*340,125+rand()*420,69]]
   if(id>=4)rocks.push([860+rand()*72,rocks[0][1]>330?150:535,64])
@@ -1528,6 +1555,11 @@ function makeNet(id,mixed=true){
   if(total<8+id*1.5||total>17+id*2.2)continue
   const pads=mixed?padSets[id]:[]
   if(mixed)for(let k=0;k<swapPlan(id);k++)exchange(points,pads[k],pads[k+1])
+  outskirts[id].forEach(([x,pole],side)=>{
+   const q=[x,side?725:-25]
+   homes.push(goal.length);edges.push([pole,goal.length])
+   goal.push(q);points.push(q)
+  })
   return {...net,points,moved,pads}
  }
  throw Error('Не удалось собрать район '+id)
@@ -1603,7 +1635,9 @@ function showFault(i){
  selected=webHint=msg=null
  webDraw()
 }
-const orient=([x,y])=>portrait?[y,x]:[x,y]
+const transpose=([x,y])=>portrait?[y,x]:[x,y]
+const borderSpace=72
+const orient=([x,y])=>transpose([x,y+borderSpace])
 function peakArt([x,y,r]){
  const [u,v]=orient([x,y])
  const peak=(a,b,s)=>at(a,b,s,`<path fill="#20383e" d="M-49 32L-4-51 5-52 52 32 19 40-22 39Z"/>
@@ -1613,7 +1647,8 @@ function peakArt([x,y,r]){
 }
 function webLayout(){
  portrait=board.clientHeight>board.clientWidth
- W=portrait?700:1200;H=portrait?1200:700;S=.76
+ stopExchange?.()
+ W=portrait?700+2*borderSpace:1200;H=portrait?1200:700+2*borderSpace;S=.76
  board.setAttribute('viewBox','0 0 '+W+' '+H)
  board.setAttribute('preserveAspectRatio','none')
  rows=[[],positions.slice(0,web.count).map(orient)]
@@ -1629,7 +1664,78 @@ function webLayout(){
   rows[1].map((_,j)=>'<g id="pole'+j+'"></g>').join('')+'<g id="marks" pointer-events="none"></g>'
  webDraw()
 }
+// The swap is committed once. Only the SVG moves between the two sites.
+let stopExchange=null
+function animateExchange(a,b){
+ if(b==null)return
+ const end=positions.map(orient),ids=[a,b],colors=['#73f8eb','#ffcd67']
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const layer=document.createElementNS(board.namespaceURI,'g')
+ layer.id='exchange';layer.setAttribute('pointer-events','none');layer.setAttribute('aria-hidden','true')
+ const span=netDistance(end[a],end[b]),lift=Math.min(98,span*.42)
+ const arcs=ids.map((j,i)=>{
+  const [x,y]=end[ids[1-i]],[u,v]=end[j]
+  const cx=Math.min(W-44,Math.max(44,(x+u)/2-(v-y)*lift*2/span))
+  const cy=Math.min(H-44,Math.max(44,(y+v)/2+(u-x)*lift*2/span))
+  return {x,y,u,v,cx,cy}
+ })
+ const poles=ids.map(j=>$('pole'+j))
+ const wires=[]
+ if(!reduced){
+  web.edges.forEach(([j,k],i)=>{
+   if(ids.includes(j)||ids.includes(k)){
+    const paths=board.querySelectorAll('[data-wire="'+i+'"]')
+    wires.push({j,k,paths})
+   }
+  })
+ }
+ layer.innerHTML=arcs.map(({x,y,cx,cy,u,v},i)=>reduced?'':
+  `<path d="M${x} ${y} Q${cx} ${cy} ${u} ${v}" fill="none" stroke="${colors[i]}" stroke-width="4" stroke-dasharray="8 8"/>`).join('')+
+  ids.map((j,i)=>`<g class="carrier">
+   <circle r="36" fill="#102532" stroke="${colors[i]}" stroke-width="4"/>
+   <circle class="pulse" r="38" fill="none" stroke="${colors[i]}" stroke-width="4"/>
+   <g transform="translate(${-end[j][0]} ${-end[j][1]})">${poles[i].innerHTML}</g>
+   <circle cx="26" cy="-26" r="15" fill="${colors[i]}"/>
+   <text x="26" y="-19" fill="#102532" text-anchor="middle" font-size="21" font-weight="bold">${web.pads.indexOf(j)+1}</text>
+  </g>`).join('')
+ layer.querySelectorAll('[tabindex]').forEach(el=>el.removeAttribute('tabindex'))
+ board.appendChild(layer)
+ const carriers=layer.querySelectorAll('.carrier'),pulses=layer.querySelectorAll('.pulse')
+ poles.forEach(el=>el.style.opacity=0)
+ $('marks').style.opacity='.28'
+ let frame
+ const start=performance.now(),duration=reduced?0:600
+ function rewire(p){
+  for(const {j,k,paths} of wires){
+   const d='M'+p[j].join(' ')+' L'+p[k].join(' ')
+   for(const path of paths)path.setAttribute('d',d)
+  }
+ }
+ stopExchange=()=>{
+  cancelAnimationFrame(frame);rewire(end);layer.remove()
+  poles.forEach(el=>el.style.opacity=1)
+  $('marks').style.opacity=''
+  stopExchange=null
+ }
+ function tick(now){
+  const elapsed=Math.max(0,now-start)
+  if(elapsed>=duration+290)return stopExchange()
+  const t=reduced?1:Math.min(1,elapsed/duration),s=t*t*(3-2*t),r=1-s
+  const fade=Math.max(0,(elapsed-duration)/290),p=end.slice()
+  arcs.forEach(({x,y,cx,cy,u,v},i)=>{
+   const q=[r*r*x+2*r*s*cx+s*s*u,r*r*y+2*r*s*cy+s*s*v]
+   p[ids[i]]=q
+   carriers[i].setAttribute('transform','translate('+q.join(' ')+')')
+   pulses[i].setAttribute('r',reduced?38:38+fade*26)
+   pulses[i].setAttribute('opacity',1-fade)
+  })
+  rewire(p)
+  frame=requestAnimationFrame(tick)
+ }
+ tick(start)
+}
 function webDraw(){
+ stopExchange?.()
  const p=positions.slice()
  if(drag?.swap!=null)exchange(p,drag.j,drag.swap)
  else if(drag?.preview&&!web.pads.includes(drag.j))p[drag.j]=drag.preview
@@ -1652,9 +1758,10 @@ function webDraw(){
   const d='M'+screen[a].join(' ')+' L'+screen[b].join(' ')
   const col=path.has(k)&&!fault?'#60ffd1':chosen?(fault&&k===fault[2]?'#ffcf65':'#80fffb'):broken?'#ff9381':hot?'#ffd367':'#bddeea'
   const cable=`<path d="${d}" stroke="#102731" stroke-width="${chosen?10:6}"/><path d="${d}" stroke="${col}" stroke-width="${chosen?5:hot?3.5:2.5}"/>`
-  if(path.has(k)&&!fault)active+=`<path d="${d}" stroke="#0d493f" stroke-width="11"/>`+cable+`<path d="${d}" stroke="#afffe9" stroke-width="5" stroke-dasharray="9 8"/>`
-  else if(chosen)active+=cable
-  else lines+=cable
+  const wired=body=>body.replaceAll('<path ','<path data-wire="'+k+'" ')
+  if(path.has(k)&&!fault)active+=wired(`<path d="${d}" stroke="#0d493f" stroke-width="11"/>`+cable+`<path d="${d}" stroke="#afffe9" stroke-width="5" stroke-dasharray="9 8"/>`)
+  else if(chosen)active+=wired(cable)
+  else lines+=wired(cable)
  })
  $('wires').innerHTML='<g opacity="'+(fault?.22:focus!=null?.56:1)+'">'+lines+'</g>'+active
  web.homes.forEach((j,k)=>{
@@ -1676,10 +1783,12 @@ function webDraw(){
   }
   if(web.pads.includes(j)){
    const lit=focus===j||drag?.swap===j||webHint?.[2]===j
+   // До отпускания показываем прогноз проводов, но сохраняем номера на старых местах.
+   const badge=drag?.swap==null?j:j===drag.j?drag.swap:j===drag.swap?drag.j:j
    const color=lit?'#fff0a2':'#e7bdff'
    marks+=at(...screen[j],1,`<rect x="-30" y="-30" width="60" height="60" rx="10" fill="#9449bd22" stroke="${color}" stroke-width="${lit?5:2.5}"/>
     <rect x="-22" y="20" width="44" height="21" rx="6" fill="#522c72" stroke="${color}" stroke-width="2"/>
-    <path d="M-13 30H13M-7 24L-13 30-7 36M7 24L13 30 7 36" stroke="${color}" fill="none" stroke-width="3"/>`)
+    <path d="M-10 25L-16 30-10 35M10 25L16 30 10 35" stroke="${color}" fill="none" stroke-width="3"/><text y="36" text-anchor="middle" fill="white" font-weight="bold" font-size="16">${web.pads.indexOf(badge)+1}</text>`)
   }
   if(el.dataset.key===key)continue
   el.dataset.key=key
@@ -1768,6 +1877,7 @@ function webApply(j,q,swap=null){
  else exchange(positions,j,swap)
 }
 function webMove(j,q,swap=null){
+ cancelAnimationFrame(webFrame)
  webFault=null
  drag=null;msg=webError(j,q,swap)
  if(msg||netDistance(q,positions[j])<2)return webDraw()
@@ -1785,7 +1895,7 @@ function webMove(j,q,swap=null){
   dispatch('Все линии в порядке. Район электрифицирован.')
   timeout=setTimeout(finish,1750)
  }else if(after.lit>before.lit)tone(740,.2)
- webSave();webDraw()
+ webSave();webDraw();animateExchange(j,swap)
 }
 function webSuggest(){
  if(won||drag)return
@@ -1830,7 +1940,8 @@ function webSuggest(){
 }
 function webPoint(e){
  const r=board.getBoundingClientRect()
- return orient([(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]).map(Math.round)
+ const [x,y]=transpose([(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height])
+ return [Math.round(x),Math.round(y-borderSpace)]
 }
 function webTarget(e){
  if(web.pads.includes(drag.j)){
@@ -1860,6 +1971,7 @@ function installWeb(){
  window.onresize=()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{drag=null;webLayout()})}
  board.onpointerdown=e=>{
   if(won||drag||e.button!==0||!e.isPrimary)return
+  stopExchange?.()
   const q=webPoint(e),el=e.target.closest('[data-j]')
   msg=null
   let j=el?+el.dataset.j:positions.findIndex(p=>netDistance(q,p)<38)
@@ -1906,7 +2018,7 @@ function installWeb(){
   if(!delta&&!['Enter',' ','Escape'].includes(e.key))return
   webFault=null
   e.preventDefault()
-  if(delta)webMove(j,orient(delta).map((d,k)=>positions[j][k]+d*(e.shiftKey?40:10)))
+  if(delta)webMove(j,transpose(delta).map((d,k)=>positions[j][k]+d*(e.shiftKey?40:10)))
   else if(e.key!=='Escape'&&selected&&selected[1]!==j&&web.pads.includes(selected[1])&&web.pads.includes(j))webMove(selected[1],positions[j],j)
   else {selected=e.key==='Escape'?null:[1,j];webHint=msg=null;webDraw()}
   $('pole'+j).firstElementChild.focus()
@@ -1917,7 +2029,7 @@ function installWeb(){
   const [j,p,,swap]=past.pop()
   if(swap==null)positions[j]=p
   else exchange(positions,j,swap)
-  webSave();webDraw();tone(247)
+  webSave();webDraw();animateExchange(j,swap);tone(247)
  }
  $('hint').onclick=webSuggest
 }
