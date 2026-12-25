@@ -16,6 +16,53 @@ function needs(net,p,limit){
 }
 
 function check(){
+ let previous=0,homes48=0
+ assert.equal(journey.length,48)
+ journey.forEach((_,i)=>{
+  const net=journeyDistrict(i)
+  const {homes,steps,pads,locks,count,guard,edges}=net
+  const p=net.points.slice(),initial=netState(net,p)
+  assert.equal(net.id,i)
+  assert.equal(homes.length,2+Math.floor(i/8))
+  homes48+=homes.length
+  assert.equal(guard!=null,i>=32)
+  assert.equal(pads.length>0,i>=8)
+  assert(initial.faults.length>=previous&&initial.faults.length>0)
+  previous=initial.faults.length
+  assert(needs(net,p,[1,2,3,4,6,6][Math.floor(i/8)]))
+  const conflicts=initial.faults.map(([q,k,l])=>
+   [...edges[k],...(l<0?[p.indexOf(q)]:edges[l])].filter(j=>j>=locks&&j<count))
+  assert(conflicts.some(g=>g.length&&g.every(j=>!pads.includes(j))))
+  if(pads.length)assert(conflicts.some(g=>g.length&&g.every(j=>pads.includes(j))))
+  if(guard!=null){
+   assert(homes.includes(guard)&&initial.power.has(guard))
+   assert(steps.some(([j,x,y])=>{
+    const v=p.slice()
+    if(y==null)exchange(v,j,x)
+    else v[j]=net.goal[j]
+    const s=netState(net,v)
+    return s.faults.length<initial.faults.length&&!s.power.has(guard)
+   }))
+  }
+  for(const [j,x,y] of steps.slice().reverse()){
+   assert(j>=locks&&j<count)
+   if(y==null){
+    assert(pads.includes(j)&&pads.includes(x)&&x>=locks&&x<count)
+    exchange(p,j,x)
+   }else{
+    assert(!pads.includes(j)&&onLand(net.goal[j],net)&&onLand(p[j],net))
+    assert(p.every((q,k)=>j===k||netDistance(net.goal[j],q)>=(k<count?63:80)))
+    p[j]=net.goal[j]
+   }
+   if(guard!=null)assert(netState(net,p).power.has(guard))
+  }
+  assert.deepEqual(p,net.goal)
+  const end=netState(net,p)
+  assert.equal(end.faults.length,0)
+  assert.equal(end.lit,homes.length)
+ })
+ assert.equal(homes48,216)
+ console.log('Кампания из 48 районов проверена, подключено 216 посёлков.')
  const counts=[]
  for(let i=0;i<24;i++){
   const original=makeNet(i,false),net=makeNet(i),p=net.points.slice()
